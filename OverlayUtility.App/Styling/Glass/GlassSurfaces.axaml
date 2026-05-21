@@ -1,0 +1,265 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:glass="using:OverlayUtility.App.Styling.Glass">
+
+    <!--
+        Liquid Glass surface ControlThemes.
+
+        Each surface is a 6-layer composition wrapped around a ContentPresenter,
+        with a dedicated shadow-caster Border as a sibling at the Grid root.
+        Layers, bottom to top:
+            1. Shadow caster (empty rounded Border with DropShadowEffect)
+            2. Acrylic backdrop (compositor blur via ExperimentalAcrylicBorder)
+            3. Vertical "thickness" gradient
+            4. Diagonal "lensing" gradient
+            5. Ambient halo (corner glow on big surfaces only)
+            6. Inner rim (1px inset, fakes inset shadow)
+            7. Outer rim (1px specular highlight)
+            8. ContentPresenter (the actual content)
+
+        Why the shadow caster is a SIBLING and not an ancestor: Avalonia's
+        Border.BoxShadow does not reliably follow CornerRadius on templates
+        with nested borders, and DropShadowEffect applied to a Border with
+        children captures the children's render (including the
+        ExperimentalAcrylicBorder) as the shadow source — which is a rectangle, not
+        a rounded rectangle. An empty Border with only a rounded Background
+        and Effect forces the shadow geometry to match the rounded shape.
+
+        The Background="Transparent" on the inner clip Border is what makes
+        the whole rounded area hit-testable (Avalonia does not hit-test a
+        null Background, but a transparent SolidColorBrush is hit-testable).
+    -->
+
+    <!-- ============================================================
+         OverlayShellSurface  - the main floating overlay window chrome
+         ============================================================ -->
+    <ControlTheme x:Key="OverlayShellSurface" TargetType="ContentControl">
+        <Setter Property="Template">
+            <ControlTemplate TargetType="ContentControl">
+                <Grid>
+                    <Border Background="#02000000"
+                            CornerRadius="{DynamicResource OverlayShellCornerRadius}"
+                            Effect="{DynamicResource OverlayShellShadow}"
+                            IsHitTestVisible="False" />
+                    <Border Background="Transparent"
+                            CornerRadius="{DynamicResource OverlayShellCornerRadius}"
+                            ClipToBounds="True">
+                        <Grid>
+                            <glass:SafeAcrylicBorder Material="{DynamicResource OverlayShellMaterial}"
+                                                     CornerRadius="{DynamicResource OverlayShellCornerRadius}"
+                                                     IsHitTestVisible="False" />
+                            <Border Background="{DynamicResource OverlayShellThicknessBrush}"
+                                    CornerRadius="{DynamicResource OverlayShellCornerRadius}"
+                                    IsHitTestVisible="False" />
+                            <Border Background="{DynamicResource OverlayShellLensingBrush}"
+                                    CornerRadius="{DynamicResource OverlayShellCornerRadius}"
+                                    IsHitTestVisible="False" />
+                            <Border Background="{DynamicResource OverlayShellAmbientHaloBrush}"
+                                    CornerRadius="{DynamicResource OverlayShellCornerRadius}"
+                                    IsHitTestVisible="False" />
+                            <Border BorderBrush="{DynamicResource OverlayShellInnerRimBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="{DynamicResource OverlayShellInnerCornerRadius}"
+                                    Margin="1"
+                                    IsHitTestVisible="False" />
+                            <Border BorderBrush="{DynamicResource OverlayShellOuterRimBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="{DynamicResource OverlayShellCornerRadius}"
+                                    IsHitTestVisible="False" />
+                            <ContentPresenter Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                                              Padding="{TemplateBinding Padding}"
+                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                        </Grid>
+                    </Border>
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+
+    <!-- ============================================================
+         OverlayTileSurface  - widgets inside the shell
+         ============================================================ -->
+    <ControlTheme x:Key="OverlayTileSurface" TargetType="ContentControl">
+        <Setter Property="Template">
+            <ControlTemplate TargetType="ContentControl">
+                <Grid>
+                    <Border Background="#02000000"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            Effect="{DynamicResource OverlayTileShadow}"
+                            IsHitTestVisible="False" />
+                    <Border Background="Transparent"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            ClipToBounds="True">
+                        <Grid>
+                            <glass:SafeAcrylicBorder Material="{DynamicResource OverlayTileMaterial}"
+                                                     CornerRadius="{TemplateBinding CornerRadius}"
+                                                     IsHitTestVisible="False" />
+                            <Border Background="{DynamicResource OverlayTileThicknessBrush}"
+                                    CornerRadius="{TemplateBinding CornerRadius}"
+                                    IsHitTestVisible="False" />
+                            <Border Background="{DynamicResource OverlayTileLensingBrush}"
+                                    CornerRadius="{TemplateBinding CornerRadius}"
+                                    IsHitTestVisible="False" />
+                            <Border BorderBrush="{DynamicResource OverlayTileInnerRimBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="{TemplateBinding CornerRadius}"
+                                    Margin="1"
+                                    IsHitTestVisible="False" />
+                            <Border BorderBrush="{DynamicResource OverlayTileOuterRimBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="{TemplateBinding CornerRadius}"
+                                    IsHitTestVisible="False" />
+                            <ContentPresenter Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                                              Padding="{TemplateBinding Padding}"
+                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                        </Grid>
+                    </Border>
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+
+    <!-- ============================================================
+         OverlaySettingsSurface - settings/dashboard/chat window chrome
+         ============================================================ -->
+    <ControlTheme x:Key="OverlaySettingsSurface" TargetType="ContentControl">
+        <Setter Property="Template">
+            <ControlTemplate TargetType="ContentControl">
+                <Grid>
+                    <Border Background="#02000000"
+                            CornerRadius="{DynamicResource SettingsShellCornerRadius}"
+                            Effect="{DynamicResource SettingsShellShadow}"
+                            IsHitTestVisible="False" />
+                    <Border Background="Transparent"
+                            CornerRadius="{DynamicResource SettingsShellCornerRadius}"
+                            ClipToBounds="True">
+                        <Grid>
+                            <glass:SafeAcrylicBorder Material="{DynamicResource SettingsShellMaterial}"
+                                                     CornerRadius="{DynamicResource SettingsShellCornerRadius}"
+                                                     IsHitTestVisible="False" />
+                            <Border Background="{DynamicResource SettingsShellThicknessBrush}"
+                                    CornerRadius="{DynamicResource SettingsShellCornerRadius}"
+                                    IsHitTestVisible="False" />
+                            <Border Background="{DynamicResource SettingsShellLensingBrush}"
+                                    CornerRadius="{DynamicResource SettingsShellCornerRadius}"
+                                    IsHitTestVisible="False" />
+                            <Border Background="{DynamicResource SettingsShellAmbientHaloBrush}"
+                                    CornerRadius="{DynamicResource SettingsShellCornerRadius}"
+                                    IsHitTestVisible="False" />
+                            <Border BorderBrush="{DynamicResource SettingsShellInnerRimBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="{DynamicResource SettingsShellInnerCornerRadius}"
+                                    Margin="1"
+                                    IsHitTestVisible="False" />
+                            <Border BorderBrush="{DynamicResource SettingsShellOuterRimBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="{DynamicResource SettingsShellCornerRadius}"
+                                    IsHitTestVisible="False" />
+                            <ContentPresenter Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                                              Padding="{TemplateBinding Padding}"
+                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                        </Grid>
+                    </Border>
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+
+    <!-- ============================================================
+         OverlayCardSurface - cards inside the settings/dashboard shell
+         ============================================================ -->
+    <ControlTheme x:Key="OverlayCardSurface" TargetType="ContentControl">
+        <Setter Property="Padding" Value="16" />
+        <Setter Property="Template">
+            <ControlTemplate TargetType="ContentControl">
+                <Grid>
+                    <Border Background="#02000000"
+                            CornerRadius="{DynamicResource SettingsCardCornerRadius}"
+                            Effect="{DynamicResource SettingsCardShadow}"
+                            IsHitTestVisible="False" />
+                    <Border Background="Transparent"
+                            CornerRadius="{DynamicResource SettingsCardCornerRadius}"
+                            ClipToBounds="True">
+                        <Grid>
+                            <glass:SafeAcrylicBorder Material="{DynamicResource SettingsCardMaterial}"
+                                                     CornerRadius="{DynamicResource SettingsCardCornerRadius}"
+                                                     IsHitTestVisible="False" />
+                            <Border Background="{DynamicResource SettingsCardThicknessBrush}"
+                                    CornerRadius="{DynamicResource SettingsCardCornerRadius}"
+                                    IsHitTestVisible="False" />
+                            <Border Background="{DynamicResource SettingsCardLensingBrush}"
+                                    CornerRadius="{DynamicResource SettingsCardCornerRadius}"
+                                    IsHitTestVisible="False" />
+                            <Border BorderBrush="{DynamicResource SettingsCardInnerRimBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="{DynamicResource SettingsCardCornerRadius}"
+                                    Margin="1"
+                                    IsHitTestVisible="False" />
+                            <Border BorderBrush="{DynamicResource SettingsCardOuterRimBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="{DynamicResource SettingsCardCornerRadius}"
+                                    IsHitTestVisible="False" />
+                            <ContentPresenter Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                                              Padding="{TemplateBinding Padding}"
+                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                        </Grid>
+                    </Border>
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+
+    <!-- ============================================================
+         OverlayNotificationSurface
+         ============================================================ -->
+    <ControlTheme x:Key="OverlayNotificationSurface" TargetType="ContentControl">
+        <Setter Property="Template">
+            <ControlTemplate TargetType="ContentControl">
+                <Grid>
+                    <Border Background="#02000000"
+                            CornerRadius="{DynamicResource NotificationCornerRadius}"
+                            Effect="{DynamicResource NotificationShadow}"
+                            IsHitTestVisible="False" />
+                    <Border Background="Transparent"
+                            CornerRadius="{DynamicResource NotificationCornerRadius}"
+                            ClipToBounds="True">
+                        <Grid>
+                            <glass:SafeAcrylicBorder Material="{DynamicResource NotificationMaterial}"
+                                                     CornerRadius="{DynamicResource NotificationCornerRadius}"
+                                                     IsHitTestVisible="False" />
+                            <Border Background="{DynamicResource NotificationThicknessBrush}"
+                                    CornerRadius="{DynamicResource NotificationCornerRadius}"
+                                    IsHitTestVisible="False" />
+                            <Border Background="{DynamicResource NotificationLensingBrush}"
+                                    CornerRadius="{DynamicResource NotificationCornerRadius}"
+                                    IsHitTestVisible="False" />
+                            <Border BorderBrush="{DynamicResource NotificationInnerRimBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="{DynamicResource NotificationCornerRadius}"
+                                    Margin="1"
+                                    IsHitTestVisible="False" />
+                            <Border BorderBrush="{DynamicResource NotificationOuterRimBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="{DynamicResource NotificationCornerRadius}"
+                                    IsHitTestVisible="False" />
+                            <ContentPresenter Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                                              Padding="{TemplateBinding Padding}"
+                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                        </Grid>
+                    </Border>
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+
+</ResourceDictionary>

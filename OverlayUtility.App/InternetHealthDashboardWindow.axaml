@@ -1,0 +1,166 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="using:OverlayUtility.App.ViewModels"
+        x:Class="OverlayUtility.App.InternetHealthDashboardWindow"
+        x:DataType="vm:InternetHealthDashboardViewModel"
+        mc:Ignorable="d"
+        Width="540"
+        Height="440"
+        MinWidth="440"
+        MinHeight="380"
+        Background="Transparent"
+        FontFamily="Inter"
+        Icon="/Assets/app.ico"
+        SystemDecorations="None"
+        ExtendClientAreaChromeHints="NoChrome"
+        ExtendClientAreaToDecorationsHint="True"
+        Title="{Binding WindowTitle}">
+    <Window.Styles>
+        <Style Selector="TextBlock">
+            <Setter Property="FontFamily" Value="Inter" />
+            <Setter Property="Foreground" Value="{DynamicResource SettingsSecondaryForegroundBrush}" />
+        </Style>
+        <Style Selector="TextBlock.MutedText">
+            <Setter Property="Foreground" Value="{DynamicResource SettingsMutedForegroundBrush}" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="LetterSpacing" Value="0.4" />
+        </Style>
+        <Style Selector="TextBlock.AccentText">
+            <Setter Property="Foreground" Value="{DynamicResource SettingsAccentForegroundBrush}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="TextBlock.PrimaryText">
+            <Setter Property="Foreground" Value="{DynamicResource SettingsPrimaryForegroundBrush}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="Button">
+            <Setter Property="Theme" Value="{StaticResource OverlayToolButton}" />
+        </Style>
+    </Window.Styles>
+
+    <ContentControl Name="ShellRoot"
+                    Theme="{StaticResource OverlaySettingsSurface}"
+                    Margin="22"
+                    Padding="0"
+                    Opacity="0"
+                    RenderTransformOrigin="0.5,0.5"
+                    RenderTransform="scale(0.97)">
+        <ContentControl.Transitions>
+            <Transitions>
+                <DoubleTransition Property="Opacity" Duration="0:0:0.28" Easing="QuadraticEaseOut" />
+                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.30" Easing="QuadraticEaseOut" />
+            </Transitions>
+        </ContentControl.Transitions>
+        <Grid Margin="24,22,24,22"
+              RowDefinitions="Auto,Auto,*"
+              RowSpacing="16">
+            <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="6">
+                    <TextBlock FontSize="11"
+                               FontWeight="SemiBold"
+                               LetterSpacing="1.6"
+                               Foreground="{DynamicResource SettingsMutedForegroundBrush}"
+                               Text="INTERNET HEALTH" />
+                    <TextBlock FontSize="24"
+                               FontWeight="Bold"
+                               LetterSpacing="-0.4"
+                               Foreground="{DynamicResource SettingsPrimaryForegroundBrush}"
+                               Text="{Binding WindowTitle}" />
+                    <TextBlock Classes="MutedText"
+                               MaxLines="2"
+                               Text="{Binding Target}"
+                               TextWrapping="Wrap" />
+                </StackPanel>
+
+                <Button Grid.Column="1"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Top"
+                        Click="OnCloseClick"
+                        ToolTip.Tip="Close">
+                    <Viewbox Width="14" Height="14">
+                        <Path Data="M3,3 L13,13 M13,3 L3,13"
+                              Stretch="Uniform"
+                              Stroke="{DynamicResource OverlayToolDangerBrush}"
+                              StrokeThickness="1.7"
+                              StrokeLineCap="Round" />
+                    </Viewbox>
+                </Button>
+            </Grid>
+
+            <ContentControl Grid.Row="1"
+                            Theme="{StaticResource OverlayCardSurface}"
+                            Padding="22,18">
+                <Grid ColumnDefinitions="*,Auto"
+                      RowDefinitions="Auto,Auto,Auto"
+                      ColumnSpacing="20"
+                      RowSpacing="10">
+                    <StackPanel Spacing="2">
+                        <TextBlock Classes="MutedText" Text="CURRENT LATENCY" />
+                        <TextBlock FontSize="36"
+                                   FontWeight="Bold"
+                                   LetterSpacing="-0.6"
+                                   Foreground="{DynamicResource SettingsPrimaryForegroundBrush}"
+                                   Text="{Binding CurrentLatencyText}" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                        <TextBlock Classes="MutedText" Text="DROPS (CONSECUTIVE)" HorizontalAlignment="Right" />
+                        <TextBlock FontSize="22"
+                                   FontWeight="SemiBold"
+                                   HorizontalAlignment="Right"
+                                   Foreground="{DynamicResource SettingsAccentForegroundBrush}"
+                                   Text="{Binding ConsecutiveDropText}" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Spacing="2">
+                        <TextBlock Classes="MutedText" Text="STATUS" />
+                        <TextBlock Classes="PrimaryText"
+                                   Text="{Binding CurrentStatusText}"
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+                </Grid>
+            </ContentControl>
+
+            <ScrollViewer Grid.Row="2">
+                <StackPanel Spacing="12">
+                    <ContentControl Theme="{StaticResource OverlayCardSurface}"
+                                    Padding="20,16">
+                        <StackPanel Spacing="10">
+                            <TextBlock Classes="MutedText" Text="LATENCY AVERAGES" />
+                            <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="20" RowSpacing="9">
+                                <TextBlock Classes="MutedText" Text="1 minute" />
+                                <TextBlock Grid.Column="1" Classes="PrimaryText" Text="{Binding LastMinuteAverageText}" />
+                                <TextBlock Grid.Row="1" Classes="MutedText" Text="15 minutes" />
+                                <TextBlock Grid.Row="1" Grid.Column="1" Classes="PrimaryText" Text="{Binding LastFifteenMinutesAverageText}" />
+                                <TextBlock Grid.Row="2" Classes="MutedText" Text="1 hour" />
+                                <TextBlock Grid.Row="2" Grid.Column="1" Classes="PrimaryText" Text="{Binding LastHourAverageText}" />
+                                <TextBlock Grid.Row="3" Classes="MutedText" Text="Lifetime" />
+                                <TextBlock Grid.Row="3" Grid.Column="1" Classes="PrimaryText" Text="{Binding LifetimeAverageText}" />
+                            </Grid>
+                        </StackPanel>
+                    </ContentControl>
+
+                    <ContentControl Theme="{StaticResource OverlayCardSurface}"
+                                    Padding="20,16">
+                        <StackPanel Spacing="10">
+                            <TextBlock Classes="MutedText" Text="DROP STATISTICS" />
+                            <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="20" RowSpacing="9">
+                                <TextBlock Classes="MutedText" Text="Dropped probes" />
+                                <TextBlock Grid.Column="1" Classes="PrimaryText" Text="{Binding DroppedProbeCountText}" />
+                                <TextBlock Grid.Row="1" Classes="MutedText" Text="Drop percentage" />
+                                <TextBlock Grid.Row="1" Grid.Column="1" Classes="PrimaryText" Text="{Binding DropPercentageText}" />
+                                <TextBlock Grid.Row="2" Classes="MutedText" Text="Last probe" />
+                                <TextBlock Grid.Row="2" Grid.Column="1" Classes="PrimaryText" Text="{Binding LastProbeText}" />
+                                <TextBlock Grid.Row="3" Classes="MutedText" Text="Last successful probe" />
+                                <TextBlock Grid.Row="3" Grid.Column="1" Classes="PrimaryText" Text="{Binding LastSuccessfulProbeText}" />
+                            </Grid>
+                        </StackPanel>
+                    </ContentControl>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </ContentControl>
+</Window>

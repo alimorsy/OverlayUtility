@@ -1,0 +1,203 @@
+<!--
+  Aperture surface ControlThemes.
+
+  Philosophy (from design/design_system.md):
+    - Chrome over arbitrary content. The shell is a considered object, not a
+      window onto the desktop.
+    - Two-layer material: the outer shell is translucent glass; tiles are
+      more opaque acrylic. This file defines the shell; tiles are rebuilt
+      in Stage 4.
+
+  The ApertureShellSurface stack (5 layers, bottom to top):
+    1. Shadow caster  — empty rounded Border carrying ApertureShellShadowEffect.
+                        Kept as a sibling of the material stack (not an
+                        ancestor) because Avalonia's DropShadowEffect on a
+                        Border with children captures the children's render
+                        as the shadow source, giving a rectangular-bleed
+                        shadow around the rounded acrylic inside.
+    2. Clip container — rounded, transparent, ClipToBounds=True. Hit-test
+                        target and geometric clip for all inner layers.
+    3. Acrylic        — SafeAcrylicBorder wrapping ExperimentalAcrylicBorder.
+                        Carries compositor-backed backdrop blur plus the
+                        Aperture tint (ApertureShellMaterial).
+    4. Iridescent rim — 1px diagonal gradient border (pearl → nacre → opal →
+                        rose). ApertureCursorParallax swaps this brush at
+                        runtime with a cursor-shifted, higher-opacity version
+                        when the pointer is near or over the shell.
+    5. Content        — the ContentPresenter proper.
+
+  Cursor-tracked specular (virtual point source following the cursor) is
+  additive on top of the rim and is introduced in Stage 3b. For now, only
+  the rim responds to cursor position.
+
+  No thickness gradient, no lensing gradient, no ambient halo. Those were
+  Liquid Glass flourishes that don't survive Aperture's philosophy of
+  "the light carries the character; the material is restrained."
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:glass="using:OverlayUtility.App.Styling.Glass">
+
+    <!-- ============================================================
+         ApertureShellSurface — the main overlay window's outer glass.
+         Used by MainWindow's ShellRoot. Applied in Stage 3 of the
+         migration; prior to Stage 3, MainWindow used OverlayShellSurface.
+         ============================================================ -->
+    <ControlTheme x:Key="ApertureShellSurface" TargetType="ContentControl">
+        <Setter Property="Template">
+            <ControlTemplate TargetType="ContentControl">
+                <Grid>
+                    <!-- 1. Shadow caster. -->
+                    <Border Background="#02000000"
+                            CornerRadius="{DynamicResource ApertureShellCornerRadius}"
+                            Effect="{DynamicResource ApertureShellShadowEffect}"
+                            IsHitTestVisible="False" />
+
+                    <!-- 2. Clipping container. -->
+                    <Border Background="Transparent"
+                            CornerRadius="{DynamicResource ApertureShellCornerRadius}"
+                            ClipToBounds="True">
+                        <Grid>
+                            <!-- 3. Backdrop blur + Aperture tint. -->
+                            <glass:SafeAcrylicBorder Material="{DynamicResource ApertureShellMaterial}"
+                                                     CornerRadius="{DynamicResource ApertureShellCornerRadius}"
+                                                     IsHitTestVisible="False" />
+
+                            <!-- 4. Vertical thickness gradient — "lit from above" cue.
+                                 Brighter at top, fading downward. Sells "convex glass
+                                 with a light source above." -->
+                            <Border Background="{DynamicResource ApertureShellThicknessBrush}"
+                                    CornerRadius="{DynamicResource ApertureShellCornerRadius}"
+                                    IsHitTestVisible="False" />
+
+                            <!-- 5. Corner highlight (radial) — a broad soft highlight
+                                 anchored to the top-left corner, falling off across the
+                                 shell. This is the main "this is a glass surface lit
+                                 from upper-left" optical cue. -->
+                            <Border Background="{DynamicResource ApertureShellLensingBrush}"
+                                    CornerRadius="{DynamicResource ApertureShellCornerRadius}"
+                                    IsHitTestVisible="False" />
+
+                            <!-- 6. Cursor-tracked specular glow — radial highlight that
+                                 follows the pointer. ApertureCursorParallax swaps this
+                                 brush at runtime. At rest it's centered with reduced
+                                 intensity. -->
+                            <Border Background="{DynamicResource ApertureShellSpecularCursorBrush}"
+                                    CornerRadius="{DynamicResource ApertureShellCornerRadius}"
+                                    IsHitTestVisible="False" />
+
+                            <!-- 7. Content. -->
+                            <ContentPresenter Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                                              Padding="{TemplateBinding Padding}"
+                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                        </Grid>
+                    </Border>
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+
+    <!-- ============================================================
+         ApertureTileSurface — a single data chip inside the shell.
+
+         Tiles are more opaque than the shell: they carry text, and that
+         text must be legible regardless of what's blurred through the
+         shell beneath. 4-layer stack:
+           1. Shadow caster (ApertureTileShadowRestEffect)
+           2. Clipping container
+           3. Acrylic backdrop (ApertureTileMaterial, higher opacity)
+           4. Thin near-invisible stroke (ApertureTileStrokeBrush)
+         Plus the ContentPresenter for data.
+
+         Used by ApertureTileButton (see ApertureControls.axaml) which
+         layers hover/press states on top.
+         ============================================================ -->
+    <ControlTheme x:Key="ApertureTileSurface" TargetType="ContentControl">
+        <Setter Property="Template">
+            <ControlTemplate TargetType="ContentControl">
+                <Grid>
+                    <Border Background="#02000000"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            Effect="{DynamicResource ApertureTileShadowRestEffect}"
+                            IsHitTestVisible="False" />
+                    <Border Background="Transparent"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            ClipToBounds="True">
+                        <Grid>
+                            <glass:SafeAcrylicBorder Material="{DynamicResource ApertureTileMaterial}"
+                                                     CornerRadius="{TemplateBinding CornerRadius}"
+                                                     IsHitTestVisible="False" />
+                            <Border BorderBrush="{DynamicResource ApertureTileStrokeBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="{TemplateBinding CornerRadius}"
+                                    IsHitTestVisible="False" />
+                            <ContentPresenter Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                                              Padding="{TemplateBinding Padding}"
+                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                        </Grid>
+                    </Border>
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+
+    <!-- ============================================================
+         ApertureSettingsSurface — for the Settings / Dashboard / Chat
+         windows. Deliberately stripped down: no thickness gradient, no
+         corner highlight, no specular, no cursor parallax. Just acrylic
+         + thin stroke + content. Static light effects don't make sense
+         on a non-interactive panel like Settings — they'd suggest a
+         light source that doesn't track anything, which reads as fake.
+
+         The shell is the place for active, glass-y character. Settings
+         is a calm sheet of frosted glass, period.
+         ============================================================ -->
+    <ControlTheme x:Key="ApertureSettingsSurface" TargetType="ContentControl">
+        <Setter Property="Template">
+            <ControlTemplate TargetType="ContentControl">
+                <Grid>
+                    <!-- 1. Shadow caster. -->
+                    <Border Background="#02000000"
+                            CornerRadius="{DynamicResource ApertureShellCornerRadius}"
+                            Effect="{DynamicResource ApertureShellShadowEffect}"
+                            IsHitTestVisible="False" />
+
+                    <!-- 2. Clipping container. -->
+                    <Border Background="Transparent"
+                            CornerRadius="{DynamicResource ApertureShellCornerRadius}"
+                            ClipToBounds="True">
+                        <Grid>
+                            <!-- 3. Backdrop blur — uses the TILE material rather
+                                 than the SHELL material because Settings is a
+                                 reading-focused surface that needs higher opacity
+                                 for legibility. The main shell goes after "glass
+                                 with backdrop bleed-through"; Settings goes after
+                                 "frosted reading panel." -->
+                            <glass:SafeAcrylicBorder Material="{DynamicResource ApertureTileMaterial}"
+                                                     CornerRadius="{DynamicResource ApertureShellCornerRadius}"
+                                                     IsHitTestVisible="False" />
+
+                            <!-- 4. Thin stroke for edge definition. -->
+                            <Border BorderBrush="{DynamicResource ApertureTileStrokeBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="{DynamicResource ApertureShellCornerRadius}"
+                                    IsHitTestVisible="False" />
+
+                            <!-- 5. Content. -->
+                            <ContentPresenter Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                                              Padding="{TemplateBinding Padding}"
+                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                        </Grid>
+                    </Border>
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+
+</ResourceDictionary>

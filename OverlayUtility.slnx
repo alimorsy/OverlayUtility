@@ -1,0 +1,9 @@
+<Solution>
+  <Project Path="OverlayUtility.App/OverlayUtility.App.csproj" />
+  <Project Path="OverlayUtility.Core.Tests/OverlayUtility.Core.Tests.csproj" />
+  <Project Path="OverlayUtility.Core/OverlayUtility.Core.csproj" />
+  <Project Path="OverlayUtility.Infrastructure.Tests/OverlayUtility.Infrastructure.Tests.csproj" />
+  <Project Path="OverlayUtility.Infrastructure/OverlayUtility.Infrastructure.csproj" />
+  <Project Path="OverlayUtility.Platform.Linux/OverlayUtility.Platform.Linux.csproj" />
+  <Project Path="OverlayUtility.Platform.Windows/OverlayUtility.Platform.Windows.csproj" />
+</Solution>

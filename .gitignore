@@ -1,0 +1,32 @@
+bin/
+obj/
+.vs/
+.vscode/
+
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+
+TestResults/
+artifacts/
+
+# AI / agent tooling — session-local, not for public consumption.
+.claude/
+CLAUDE.md
+AGENTS.md
+.cursor/
+.cursorrules
+.aider*
+.github/copilot-instructions.md
+memory/
+agent_docs/
+
+# Internal / session docs.
+docs/
+design/

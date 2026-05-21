@@ -1,0 +1,41 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="OverlayUtility.App.App"
+             RequestedThemeVariant="Dark">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="avares://OverlayUtility.App/Styling/Glass/GlassSurfaces.axaml" />
+                <ResourceInclude Source="avares://OverlayUtility.App/Styling/Aperture/ApertureTypography.axaml" />
+                <ResourceInclude Source="avares://OverlayUtility.App/Styling/Aperture/ApertureSurfaces.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+
+    <TrayIcon.Icons>
+        <TrayIcons>
+            <TrayIcon Icon="/Assets/app.ico"
+                      ToolTipText="Overlay Utility">
+                <TrayIcon.Menu>
+                    <NativeMenu>
+                        <NativeMenuItem Header="Show Overlay" Click="OnTrayShowOverlay" />
+                        <NativeMenuItem Header="Hide Overlay" Click="OnTrayHideOverlay" />
+                        <NativeMenuItemSeparator />
+                        <NativeMenuItem Header="Open Settings" Click="OnTrayOpenSettings" />
+                        <NativeMenuItemSeparator />
+                        <NativeMenuItem Header="Exit" Click="OnTrayExit" />
+                    </NativeMenu>
+                </TrayIcon.Menu>
+            </TrayIcon>
+        </TrayIcons>
+    </TrayIcon.Icons>
+
+    <Application.Styles>
+        <FluentTheme />
+        <StyleInclude Source="avares://OverlayUtility.App/Styling/Glass/GlassControls.axaml" />
+        <StyleInclude Source="avares://OverlayUtility.App/Styling/Aperture/ApertureControls.axaml" />
+        <Style Selector="Window">
+            <Setter Property="FontFamily" Value="Inter" />
+        </Style>
+    </Application.Styles>
+</Application>

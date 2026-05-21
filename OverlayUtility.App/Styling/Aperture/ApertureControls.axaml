@@ -1,0 +1,134 @@
+<!--
+  Aperture interactive control themes.
+
+  At Stage 4 of the migration we ship the tile button. Tool and pill
+  buttons (the control-rail icons, Settings buttons) continue to use the
+  Glass themes until Stage 5 or later; they're affordances, not data
+  tiles, so they can live on mixed surfaces without visual harm.
+
+  The tile button's interaction model (design_system.md):
+    - Hover: scale + small translateY lift; shadow deepens; near-invisible
+             rim brightens. Readable as "this element is alive."
+    - Press: depresses slightly (scale < 1).
+    - Click: the button's Command executes.
+
+  No "HoverGlow" color overlay. Aperture's rule: color lives in the
+  iridescent rim and semantic jewels, not in hover decoration. We lift,
+  we darken the shadow beneath, and we let the scale carry the signal.
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:glass="using:OverlayUtility.App.Styling.Glass">
+    <Styles.Resources>
+        <ResourceDictionary>
+
+            <!-- ============================================================
+                 ApertureTileButton — the clickable widget container.
+
+                 Replaces OverlayTileButton for all widget-tile rendering
+                 in MainWindow.axaml from Stage 4 onward.
+
+                 The ControlTemplate uses the shadow-caster sibling pattern
+                 (empty rounded Border carries the shadow Effect) so the
+                 acrylic's rectangular render doesn't bleed into the shadow
+                 silhouette.
+
+                 Two shadow effects are layered for the rest/hover swap:
+                   * ShadowRest — always-present, opacity 1 at rest
+                   * ShadowHover — always-present, opacity 0 at rest,
+                                    fades in on :pointerover
+                 Both use DropShadowEffect; both are captured from the same
+                 rounded empty Border silhouette. Cross-fading between
+                 shadow-caster opacities is the only way to animate
+                 Effect-based shadows in Avalonia 11 (DropShadowEffect
+                 properties aren't individually animatable, but Opacity
+                 on the host Visual is).
+                 ============================================================ -->
+            <ControlTheme x:Key="ApertureTileButton" TargetType="Button">
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="BorderBrush" Value="Transparent" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                <Setter Property="VerticalContentAlignment" Value="Stretch" />
+                <Setter Property="HorizontalAlignment" Value="Stretch" />
+                <Setter Property="Foreground" Value="{DynamicResource ApertureTextPrimaryBrush}" />
+                <Setter Property="RenderTransformOrigin" Value="0.5,0.5" />
+                <Setter Property="RenderTransform" Value="scale(1.0)" />
+                <Setter Property="Transitions">
+                    <Transitions>
+                        <TransformOperationsTransition Property="RenderTransform"
+                                                       Duration="0:0:0.18"
+                                                       Easing="QuadraticEaseOut" />
+                    </Transitions>
+                </Setter>
+                <Setter Property="Template">
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <!-- Rest-state shadow (always present, only shadow layer). -->
+                            <Border Background="#02000000"
+                                    CornerRadius="{TemplateBinding CornerRadius}"
+                                    Effect="{DynamicResource ApertureTileShadowRestEffect}"
+                                    IsHitTestVisible="False" />
+
+                            <!-- Clipping container for the material stack. -->
+                            <Border Background="Transparent"
+                                    CornerRadius="{TemplateBinding CornerRadius}"
+                                    ClipToBounds="True">
+                                <Grid>
+                                    <!-- Acrylic backdrop. -->
+                                    <glass:SafeAcrylicBorder Material="{DynamicResource ApertureTileMaterial}"
+                                                             CornerRadius="{TemplateBinding CornerRadius}"
+                                                             IsHitTestVisible="False" />
+
+                                    <!-- Thin near-invisible stroke. Brightens on hover. -->
+                                    <Border Name="TileStroke"
+                                            BorderBrush="{DynamicResource ApertureTileStrokeBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="{TemplateBinding CornerRadius}"
+                                            IsHitTestVisible="False">
+                                        <Border.Transitions>
+                                            <Transitions>
+                                                <BrushTransition Property="BorderBrush"
+                                                                 Duration="0:0:0.18"
+                                                                 Easing="QuadraticEaseOut" />
+                                            </Transitions>
+                                        </Border.Transitions>
+                                    </Border>
+
+                                    <!-- Content. -->
+                                    <ContentPresenter Content="{TemplateBinding Content}"
+                                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                      HorizontalAlignment="Stretch"
+                                                      VerticalAlignment="Stretch"
+                                                      Margin="{TemplateBinding Padding}" />
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter>
+
+                <!-- Hover: scale-up + rim brighten. NO shadow swap — the
+                     hover shadow used to extend ~30px below the tile due to
+                     Avalonia's BlurRadius being a Gaussian σ (visible blur
+                     ≈ 3× the value), which exceeded the shell's vertical
+                     padding budget and got clipped on the bottom row.
+                     Lift is now carried entirely by the scale transform
+                     and the brightened rim — neither extends beyond the
+                     tile's geometric bounds, so nothing clips. -->
+                <Style Selector="^:pointerover">
+                    <Setter Property="RenderTransform" Value="scale(1.025)" />
+                </Style>
+                <Style Selector="^:pointerover /template/ Border#TileStroke">
+                    <Setter Property="BorderBrush" Value="{DynamicResource ApertureLightPearlBrush}" />
+                </Style>
+
+                <!-- Press: slight depression. -->
+                <Style Selector="^:pressed">
+                    <Setter Property="RenderTransform" Value="scale(0.995)" />
+                </Style>
+            </ControlTheme>
+
+        </ResourceDictionary>
+    </Styles.Resources>
+</Styles>

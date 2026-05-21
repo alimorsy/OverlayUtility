@@ -1,0 +1,390 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:glass="using:OverlayUtility.App.Styling.Glass">
+
+    <!--
+        Reusable Liquid Glass control themes (keyed) and selector-based
+        text / input styles. ControlThemes live in Styles.Resources because a
+        Styles root can carry both kinds of definition; consumers reference the
+        themes by key (Theme="{StaticResource OverlayToolButton}").
+
+        Every button template uses the shadow-caster sibling pattern: the
+        ControlTemplate root is a Grid with a dedicated rounded Border for
+        the drop shadow (Effect=DropShadowEffect, no children) as the first
+        child, and the actual content Border as the second child. This is
+        required because:
+
+          * DropShadowEffect on a Border that contains an ExperimentalAcrylicBorder
+            captures the acrylic's rectangular render as the shadow source,
+            producing a square shadow that pokes out past the rounded shape.
+          * BoxShadow on a Border does not reliably follow CornerRadius in
+            these nested templates either.
+
+        The content Border has Background="Transparent" (a SolidColorBrush
+        with alpha=0) rather than a null Background because Avalonia does
+        not hit-test null Backgrounds but does hit-test transparent ones.
+        Without it, clicks only register on the Path icon's stroke geometry.
+    -->
+    <Styles.Resources>
+        <ResourceDictionary>
+
+            <!-- ============================================================
+                 OverlayToolButton - the small icon-only buttons in the rail
+                 ============================================================ -->
+            <ControlTheme x:Key="OverlayToolButton" TargetType="Button">
+                <Setter Property="Width" Value="38" />
+                <Setter Property="Height" Value="38" />
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="BorderBrush" Value="Transparent" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="Foreground" Value="{DynamicResource OverlayToolForegroundBrush}" />
+                <Setter Property="HorizontalContentAlignment" Value="Center" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="RenderTransformOrigin" Value="0.5,0.5" />
+                <Setter Property="RenderTransform" Value="scale(1.0)" />
+                <Setter Property="Transitions">
+                    <Transitions>
+                        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.16" Easing="QuadraticEaseOut" />
+                    </Transitions>
+                </Setter>
+                <Setter Property="Template">
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <Border Background="#02000000"
+                                    CornerRadius="{DynamicResource OverlayToolCornerRadius}"
+                                    Effect="{DynamicResource OverlayToolShadow}"
+                                    IsHitTestVisible="False" />
+                            <Border Background="Transparent"
+                                    CornerRadius="{DynamicResource OverlayToolCornerRadius}"
+                                    ClipToBounds="True">
+                                <Grid>
+                                    <glass:SafeAcrylicBorder Material="{DynamicResource OverlayToolMaterial}"
+                                                             CornerRadius="{DynamicResource OverlayToolCornerRadius}"
+                                                             IsHitTestVisible="False" />
+                                    <Border Background="{DynamicResource OverlayToolThicknessBrush}"
+                                            CornerRadius="{DynamicResource OverlayToolCornerRadius}"
+                                            IsHitTestVisible="False" />
+                                    <Border Background="{DynamicResource OverlayToolLensingBrush}"
+                                            CornerRadius="{DynamicResource OverlayToolCornerRadius}"
+                                            IsHitTestVisible="False" />
+                                    <Border Name="HoverGlow"
+                                            Background="{DynamicResource OverlayToolHoverOverlayBrush}"
+                                            CornerRadius="{DynamicResource OverlayToolCornerRadius}"
+                                            Opacity="0"
+                                            IsHitTestVisible="False">
+                                        <Border.Transitions>
+                                            <Transitions>
+                                                <DoubleTransition Property="Opacity" Duration="0:0:0.18" Easing="QuadraticEaseOut" />
+                                            </Transitions>
+                                        </Border.Transitions>
+                                    </Border>
+                                    <Border BorderBrush="{DynamicResource OverlayToolInnerRimBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="{DynamicResource OverlayToolCornerRadius}"
+                                            Margin="1"
+                                            IsHitTestVisible="False" />
+                                    <Border BorderBrush="{DynamicResource OverlayToolOuterRimBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="{DynamicResource OverlayToolCornerRadius}"
+                                            IsHitTestVisible="False" />
+                                    <ContentPresenter Content="{TemplateBinding Content}"
+                                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                      HorizontalAlignment="Center"
+                                                      VerticalAlignment="Center"
+                                                      Margin="{TemplateBinding Padding}" />
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter>
+
+                <Style Selector="^:pointerover">
+                    <Setter Property="RenderTransform" Value="scale(1.04)" />
+                </Style>
+                <Style Selector="^:pointerover /template/ Border#HoverGlow">
+                    <Setter Property="Opacity" Value="1" />
+                </Style>
+                <Style Selector="^:pressed">
+                    <Setter Property="RenderTransform" Value="scale(0.94)" />
+                </Style>
+                <Style Selector="^:pressed /template/ Border#HoverGlow">
+                    <Setter Property="Background" Value="{DynamicResource OverlayToolPressedOverlayBrush}" />
+                    <Setter Property="Opacity" Value="1" />
+                </Style>
+            </ControlTheme>
+
+            <!-- ============================================================
+                 OverlayTileButton - the clickable widget container
+                 ============================================================ -->
+            <ControlTheme x:Key="OverlayTileButton" TargetType="Button">
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="BorderBrush" Value="Transparent" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                <Setter Property="VerticalContentAlignment" Value="Stretch" />
+                <Setter Property="HorizontalAlignment" Value="Stretch" />
+                <Setter Property="Foreground" Value="{DynamicResource OverlayTilePrimaryBrush}" />
+                <Setter Property="RenderTransformOrigin" Value="0.5,0.5" />
+                <Setter Property="RenderTransform" Value="scale(1.0)" />
+                <Setter Property="Transitions">
+                    <Transitions>
+                        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.18" Easing="QuadraticEaseOut" />
+                    </Transitions>
+                </Setter>
+                <Setter Property="Template">
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <Border Background="#02000000"
+                                    CornerRadius="{TemplateBinding CornerRadius}"
+                                    Effect="{DynamicResource OverlayTileShadow}"
+                                    IsHitTestVisible="False" />
+                            <Border Background="Transparent"
+                                    CornerRadius="{TemplateBinding CornerRadius}"
+                                    ClipToBounds="True">
+                                <Grid>
+                                    <glass:SafeAcrylicBorder Material="{DynamicResource OverlayTileMaterial}"
+                                                             CornerRadius="{TemplateBinding CornerRadius}"
+                                                             IsHitTestVisible="False" />
+                                    <Border Background="{DynamicResource OverlayTileThicknessBrush}"
+                                            CornerRadius="{TemplateBinding CornerRadius}"
+                                            IsHitTestVisible="False" />
+                                    <Border Background="{DynamicResource OverlayTileLensingBrush}"
+                                            CornerRadius="{TemplateBinding CornerRadius}"
+                                            IsHitTestVisible="False" />
+                                    <Border Name="HoverGlow"
+                                            Background="{DynamicResource OverlayToolHoverOverlayBrush}"
+                                            CornerRadius="{TemplateBinding CornerRadius}"
+                                            Opacity="0"
+                                            IsHitTestVisible="False">
+                                        <Border.Transitions>
+                                            <Transitions>
+                                                <DoubleTransition Property="Opacity" Duration="0:0:0.20" Easing="QuadraticEaseOut" />
+                                            </Transitions>
+                                        </Border.Transitions>
+                                    </Border>
+                                    <Border BorderBrush="{DynamicResource OverlayTileInnerRimBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="{TemplateBinding CornerRadius}"
+                                            Margin="1"
+                                            IsHitTestVisible="False" />
+                                    <Border BorderBrush="{DynamicResource OverlayTileOuterRimBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="{TemplateBinding CornerRadius}"
+                                            IsHitTestVisible="False" />
+                                    <ContentPresenter Content="{TemplateBinding Content}"
+                                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                      HorizontalAlignment="Stretch"
+                                                      VerticalAlignment="Stretch"
+                                                      Margin="{TemplateBinding Padding}" />
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter>
+
+                <Style Selector="^:pointerover">
+                    <Setter Property="RenderTransform" Value="scale(1.018)" />
+                </Style>
+                <Style Selector="^:pointerover /template/ Border#HoverGlow">
+                    <Setter Property="Opacity" Value="0.65" />
+                </Style>
+                <Style Selector="^:pressed">
+                    <Setter Property="RenderTransform" Value="scale(0.97)" />
+                </Style>
+                <Style Selector="^:pressed /template/ Border#HoverGlow">
+                    <Setter Property="Background" Value="{DynamicResource OverlayToolPressedOverlayBrush}" />
+                    <Setter Property="Opacity" Value="1" />
+                </Style>
+            </ControlTheme>
+
+            <!-- ============================================================
+                 OverlayPillButton - settings/dialog primary buttons
+                 ============================================================ -->
+            <ControlTheme x:Key="OverlayPillButton" TargetType="Button">
+                <Setter Property="Padding" Value="18,9" />
+                <Setter Property="MinHeight" Value="34" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="BorderBrush" Value="Transparent" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="Foreground" Value="{DynamicResource SettingsPrimaryForegroundBrush}" />
+                <Setter Property="FontFamily" Value="Inter" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="HorizontalContentAlignment" Value="Center" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="RenderTransformOrigin" Value="0.5,0.5" />
+                <Setter Property="RenderTransform" Value="scale(1.0)" />
+                <Setter Property="Transitions">
+                    <Transitions>
+                        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.16" Easing="QuadraticEaseOut" />
+                    </Transitions>
+                </Setter>
+                <Setter Property="Template">
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <Border Background="#02000000"
+                                    CornerRadius="999"
+                                    Effect="{DynamicResource OverlayToolShadow}"
+                                    IsHitTestVisible="False" />
+                            <Border Background="Transparent"
+                                    CornerRadius="999"
+                                    ClipToBounds="True">
+                                <Grid>
+                                    <glass:SafeAcrylicBorder Material="{DynamicResource OverlayToolMaterial}"
+                                                             CornerRadius="999"
+                                                             IsHitTestVisible="False" />
+                                    <Border Background="{DynamicResource OverlayToolThicknessBrush}"
+                                            CornerRadius="999"
+                                            IsHitTestVisible="False" />
+                                    <Border Background="{DynamicResource OverlayToolLensingBrush}"
+                                            CornerRadius="999"
+                                            IsHitTestVisible="False" />
+                                    <Border Name="HoverGlow"
+                                            Background="{DynamicResource OverlayToolHoverOverlayBrush}"
+                                            CornerRadius="999"
+                                            Opacity="0"
+                                            IsHitTestVisible="False">
+                                        <Border.Transitions>
+                                            <Transitions>
+                                                <DoubleTransition Property="Opacity" Duration="0:0:0.18" Easing="QuadraticEaseOut" />
+                                            </Transitions>
+                                        </Border.Transitions>
+                                    </Border>
+                                    <Border BorderBrush="{DynamicResource OverlayToolOuterRimBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="999"
+                                            IsHitTestVisible="False" />
+                                    <ContentPresenter Content="{TemplateBinding Content}"
+                                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                      HorizontalAlignment="Center"
+                                                      VerticalAlignment="Center"
+                                                      Margin="{TemplateBinding Padding}" />
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter>
+
+                <Style Selector="^:pointerover">
+                    <Setter Property="RenderTransform" Value="scale(1.02)" />
+                </Style>
+                <Style Selector="^:pointerover /template/ Border#HoverGlow">
+                    <Setter Property="Opacity" Value="1" />
+                </Style>
+                <Style Selector="^:pressed">
+                    <Setter Property="RenderTransform" Value="scale(0.97)" />
+                </Style>
+                <Style Selector="^:pressed /template/ Border#HoverGlow">
+                    <Setter Property="Background" Value="{DynamicResource OverlayToolPressedOverlayBrush}" />
+                    <Setter Property="Opacity" Value="1" />
+                </Style>
+            </ControlTheme>
+
+            <!-- ============================================================
+                 OverlayAccentButton - tinted (primary) action capsule
+                 ============================================================ -->
+            <ControlTheme x:Key="OverlayAccentButton" TargetType="Button" BasedOn="{StaticResource OverlayPillButton}">
+                <Setter Property="Foreground" Value="White" />
+                <Setter Property="Template">
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <Border Background="#02000000"
+                                    CornerRadius="999"
+                                    Effect="{DynamicResource OverlayToolShadow}"
+                                    IsHitTestVisible="False" />
+                            <Border Background="Transparent"
+                                    CornerRadius="999"
+                                    ClipToBounds="True">
+                                <Grid>
+                                    <Border Background="{DynamicResource SettingsAccentForegroundBrush}"
+                                            CornerRadius="999" />
+                                    <Border Background="{DynamicResource OverlayToolLensingBrush}"
+                                            CornerRadius="999"
+                                            IsHitTestVisible="False"
+                                            Opacity="0.55" />
+                                    <Border Name="HoverGlow"
+                                            Background="{DynamicResource OverlayToolHoverOverlayBrush}"
+                                            CornerRadius="999"
+                                            Opacity="0"
+                                            IsHitTestVisible="False">
+                                        <Border.Transitions>
+                                            <Transitions>
+                                                <DoubleTransition Property="Opacity" Duration="0:0:0.18" Easing="QuadraticEaseOut" />
+                                            </Transitions>
+                                        </Border.Transitions>
+                                    </Border>
+                                    <Border BorderBrush="{DynamicResource OverlayToolOuterRimBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="999"
+                                            IsHitTestVisible="False" />
+                                    <ContentPresenter Content="{TemplateBinding Content}"
+                                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                      HorizontalAlignment="Center"
+                                                      VerticalAlignment="Center"
+                                                      Margin="{TemplateBinding Padding}" />
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter>
+            </ControlTheme>
+
+        </ResourceDictionary>
+    </Styles.Resources>
+
+    <!-- ============================================================
+         Selector-based text styles (apply via Classes="GlassXxx")
+         ============================================================ -->
+    <Style Selector="TextBlock.GlassDisplay">
+        <Setter Property="FontFamily" Value="Inter" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="FontSize" Value="32" />
+        <Setter Property="LineHeight" Value="36" />
+        <Setter Property="LetterSpacing" Value="-0.6" />
+        <Setter Property="Foreground" Value="{DynamicResource SettingsPrimaryForegroundBrush}" />
+    </Style>
+
+    <Style Selector="TextBlock.GlassTitle">
+        <Setter Property="FontFamily" Value="Inter" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="FontSize" Value="22" />
+        <Setter Property="LineHeight" Value="26" />
+        <Setter Property="LetterSpacing" Value="-0.4" />
+        <Setter Property="Foreground" Value="{DynamicResource SettingsPrimaryForegroundBrush}" />
+    </Style>
+
+    <Style Selector="TextBlock.GlassHeading">
+        <Setter Property="FontFamily" Value="Inter" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="LineHeight" Value="20" />
+        <Setter Property="Foreground" Value="{DynamicResource SettingsSectionHeaderBrush}" />
+    </Style>
+
+    <Style Selector="TextBlock.GlassBody">
+        <Setter Property="FontFamily" Value="Inter" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="LineHeight" Value="17" />
+        <Setter Property="Foreground" Value="{DynamicResource SettingsSecondaryForegroundBrush}" />
+    </Style>
+
+    <Style Selector="TextBlock.GlassMuted">
+        <Setter Property="FontFamily" Value="Inter" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="LineHeight" Value="16" />
+        <Setter Property="Foreground" Value="{DynamicResource SettingsMutedForegroundBrush}" />
+    </Style>
+
+    <Style Selector="TextBlock.GlassEyebrow">
+        <Setter Property="FontFamily" Value="Inter" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="FontSize" Value="10" />
+        <Setter Property="LetterSpacing" Value="1.4" />
+        <Setter Property="Foreground" Value="{DynamicResource SettingsMutedForegroundBrush}" />
+    </Style>
+
+</Styles>

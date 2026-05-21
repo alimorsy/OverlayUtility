@@ -1,0 +1,461 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:controls="using:OverlayUtility.App.Controls"
+        xmlns:vm="using:OverlayUtility.App.ViewModels"
+        x:Class="OverlayUtility.App.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        mc:Ignorable="d"
+        d:DesignWidth="460"
+        d:DesignHeight="160"
+        Width="320"
+        SizeToContent="Height"
+        MinWidth="280"
+        MinHeight="84"
+        CanResize="False"
+        ExtendClientAreaChromeHints="NoChrome"
+        ExtendClientAreaToDecorationsHint="True"
+        ShowInTaskbar="False"
+        SystemDecorations="None"
+        Topmost="True"
+        TransparencyLevelHint="Transparent"
+        Background="Transparent"
+        FontFamily="Inter"
+        Icon="/Assets/app.ico"
+        Title="Overlay Utility"
+        WindowStartupLocation="Manual">
+
+    <Window.DataTemplates>
+        <!--
+            Every text-role template below mirrors the three-tier hierarchy
+            documented in docs/Design/Widgets.md:
+              Eyebrow (Title / Label)  — small uppercase context
+              Value (Primary / Value)  — dominant at-a-glance number
+              Meta (Secondary)         — subordinate "when / how much"
+            The margins sit at zero on every side because the widget tile
+            already supplies padding; row spacing is provided by the
+            Rows ItemsControl's vertical StackPanel, not by per-text margins.
+        -->
+        <DataTemplate x:DataType="vm:OverlayWidgetTitleTextViewModel">
+            <TextBlock FontFamily="{StaticResource ApertureSansFamily}"
+                       FontSize="{Binding $parent[vm:OverlayWidgetItemViewModel].TitleFontSize}"
+                       FontWeight="Medium"
+                       LetterSpacing="{StaticResource ApertureTypeLabelLetterSpacing}"
+                       Foreground="{DynamicResource OverlayTileTitleBrush}"
+                       MaxLines="1"
+                       Text="{Binding Text}"
+                       TextTrimming="CharacterEllipsis"
+                       TextWrapping="NoWrap" />
+        </DataTemplate>
+
+        <DataTemplate x:DataType="vm:OverlayWidgetPrimaryTextViewModel">
+            <TextBlock FontFamily="{StaticResource ApertureMonoFamily}"
+                       FontSize="{Binding $parent[vm:OverlayWidgetItemViewModel].PrimaryFontSize}"
+                       FontWeight="Medium"
+                       LetterSpacing="{StaticResource ApertureTypeValueLetterSpacing}"
+                       Foreground="{DynamicResource OverlayTilePrimaryBrush}"
+                       MaxLines="1"
+                       Text="{Binding Text}"
+                       TextTrimming="CharacterEllipsis"
+                       TextWrapping="NoWrap" />
+        </DataTemplate>
+
+        <DataTemplate x:DataType="vm:OverlayWidgetSecondaryTextViewModel">
+            <TextBlock FontFamily="{StaticResource ApertureSansFamily}"
+                       FontSize="{Binding $parent[vm:OverlayWidgetItemViewModel].SecondaryFontSize}"
+                       FontWeight="Regular"
+                       Foreground="{DynamicResource OverlayTileSecondaryBrush}"
+                       MaxLines="1"
+                       Text="{Binding Text}"
+                       TextTrimming="CharacterEllipsis"
+                       TextWrapping="NoWrap" />
+        </DataTemplate>
+
+        <DataTemplate x:DataType="vm:OverlayWidgetLabelTextViewModel">
+            <TextBlock FontFamily="{StaticResource ApertureSansFamily}"
+                       FontSize="{Binding $parent[vm:OverlayWidgetItemViewModel].TitleFontSize}"
+                       FontWeight="Medium"
+                       LetterSpacing="{StaticResource ApertureTypeLabelLetterSpacing}"
+                       Foreground="{DynamicResource OverlayTileTitleBrush}"
+                       MaxLines="1"
+                       Text="{Binding Text}"
+                       TextTrimming="CharacterEllipsis"
+                       TextWrapping="NoWrap" />
+        </DataTemplate>
+
+        <DataTemplate x:DataType="vm:OverlayWidgetValueTextViewModel">
+            <TextBlock FontFamily="{StaticResource ApertureMonoFamily}"
+                       FontSize="{Binding $parent[vm:OverlayWidgetItemViewModel].PrimaryFontSize}"
+                       FontWeight="Medium"
+                       LetterSpacing="{StaticResource ApertureTypeValueLetterSpacing}"
+                       Foreground="{DynamicResource OverlayTilePrimaryBrush}"
+                       MaxLines="1"
+                       Text="{Binding Text}"
+                       TextTrimming="CharacterEllipsis"
+                       TextWrapping="NoWrap" />
+        </DataTemplate>
+
+        <DataTemplate x:DataType="vm:OverlayWidgetBadgeElementViewModel">
+            <Border Background="{Binding Background}"
+                    CornerRadius="999"
+                    Padding="8,3"
+                    VerticalAlignment="Center">
+                <TextBlock FontFamily="{StaticResource ApertureSansFamily}"
+                           FontSize="9"
+                           FontWeight="Medium"
+                           LetterSpacing="0.6"
+                           Foreground="{Binding Foreground}"
+                           Text="{Binding Text}" />
+            </Border>
+        </DataTemplate>
+
+        <DataTemplate x:DataType="vm:OverlayWidgetProgressElementViewModel">
+            <!--
+                A rail = a rounded track Border stacked behind a rounded fill
+                Border. The fill's width is VM-computed against the tile's
+                inner content width (see OverlayWidgetProgressElementViewModel)
+                because Avalonia doesn't offer a "fraction of parent width"
+                binding primitive inside a data template.
+            -->
+            <Grid Width="{Binding TotalWidth}"
+                  Height="6">
+                <Border Background="{Binding TrackBrush}"
+                        Opacity="0.35"
+                        CornerRadius="3" />
+                <Border Background="{Binding FillBrush}"
+                        CornerRadius="3"
+                        HorizontalAlignment="Left"
+                        Width="{Binding FillWidth}" />
+            </Grid>
+        </DataTemplate>
+    </Window.DataTemplates>
+
+    <Window.Resources>
+        <DataTemplate x:Key="OverlayWidgetTemplate" x:DataType="vm:OverlayWidgetItemViewModel">
+            <Button Theme="{StaticResource ApertureTileButton}"
+                    Width="{Binding WidgetWidth}"
+                    MinHeight="{Binding WidgetMinHeight}"
+                    CornerRadius="{Binding WidgetCornerRadius}"
+                    Padding="{Binding WidgetPadding}"
+                    Command="{Binding InvokeCommand}">
+                <Button.ContextMenu>
+                    <ContextMenu>
+                        <MenuItem Header="Move earlier"
+                                  Command="{Binding MovePreviousCommand}" />
+                        <MenuItem Header="Move later"
+                                  Command="{Binding MoveNextCommand}" />
+                        <Separator />
+                        <MenuItem Header="Remove widget"
+                                  Command="{Binding RemoveCommand}" />
+                    </ContextMenu>
+                </Button.ContextMenu>
+                <Grid>
+                    <!--
+                        VerticalAlignment="Top" so every tile's first text line
+                        starts at the same Y coordinate across all tiles in a
+                        row, regardless of how much content the tile holds
+                        below. Previously Center caused mixed-content tiles to
+                        push the eyebrow row to different vertical positions.
+                    -->
+                    <ItemsControl ItemsSource="{Binding Rows}"
+                                  VerticalAlignment="Top">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Vertical" Spacing="4" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:OverlayWidgetRowViewModel">
+                                <ItemsControl ItemsSource="{Binding Components}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Orientation="Horizontal" Spacing="6" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                </ItemsControl>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!--
+                        Status indicator sits inside the button content area
+                        at the top-right corner. Positive margins tuck it into
+                        the rounded corner without intersecting the curve,
+                        in both standard and compact modes, and keep it
+                        visually separated from the inner rim.
+                    -->
+                    <Border IsVisible="{Binding HasIndicator}"
+                            Background="{Binding Indicator.Background}"
+                            BorderBrush="{Binding Indicator.Border}"
+                            BorderThickness="1"
+                            CornerRadius="999"
+                            Width="10"
+                            Height="10"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Top"
+                            Margin="0,4,4,0"
+                            IsHitTestVisible="False"
+                            ToolTip.Tip="{Binding Indicator.ToolTip}">
+                        <Grid>
+                            <Ellipse IsVisible="{Binding Indicator.IsDot}"
+                                     Fill="{Binding Indicator.Background}"
+                                     Margin="1.5" />
+                            <Path Data="{Binding Indicator.IconPathData}"
+                                  IsVisible="{Binding Indicator.HasIcon}"
+                                  Stretch="Uniform"
+                                  Stroke="{Binding Indicator.Foreground}"
+                                  StrokeThickness="1.2"
+                                  StrokeLineCap="Round"
+                                  Margin="1.5" />
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Button>
+        </DataTemplate>
+
+    </Window.Resources>
+
+    <ContentControl Name="ShellRoot"
+                    Theme="{StaticResource ApertureShellSurface}"
+                    Padding="{Binding ShellPadding}"
+                    MinHeight="{Binding ShellMinHeight}"
+                    Opacity="0"
+                    RenderTransformOrigin="0.5,0.5"
+                    RenderTransform="scale(0.96)">
+        <ContentControl.Transitions>
+            <Transitions>
+                <DoubleTransition Property="Opacity" Duration="0:0:0.32" Easing="QuadraticEaseOut" />
+                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.34" Easing="QuadraticEaseOut" />
+            </Transitions>
+        </ContentControl.Transitions>
+        <Grid ColumnDefinitions="*,Auto"
+              ColumnSpacing="16">
+            <ItemsControl Grid.Column="0"
+                          ItemsSource="{Binding Rows}"
+                          VerticalAlignment="Center">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <controls:AnimatedStackPanel Orientation="Vertical" Spacing="8"
+                            IsAnimationEnabled="{Binding IsLayoutAnimationEnabled}" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:OverlayWidgetRowGroupViewModel">
+                        <ItemsControl ItemsSource="{Binding Widgets}"
+                                      ItemTemplate="{StaticResource OverlayWidgetTemplate}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <controls:AnimatedStackPanel Orientation="Horizontal" Spacing="10"
+                                        IsAnimationEnabled="{ReflectionBinding DataContext.IsLayoutAnimationEnabled,
+                                            RelativeSource={RelativeSource AncestorType=Window}}" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!--
+                Control panel — mode-aware layout.
+
+                Standard mode (3 rows × 2 cols of 38px buttons, 130px tall):
+                  the original arrangement, sized to match the 124px standard
+                  tile height + a couple pixels of breathing room.
+
+                Compact mode (2 rows × 3 cols of 28px buttons, 62px tall):
+                  flatter so the shell can actually reach the 80px target.
+                  The 6 buttons are kept (same affordances at smaller scale)
+                  so users don't lose any control going compact.
+            -->
+            <Border Grid.Column="1"
+                    Width="{Binding ControlPanelWidth}"
+                    Padding="0,2,0,2"
+                    Background="Transparent"
+                    PointerPressed="OnDragHandlePointerPressed">
+                <Grid>
+                    <!-- Standard control panel -->
+                    <Grid IsVisible="{Binding IsStandardMode}"
+                          HorizontalAlignment="Center"
+                          VerticalAlignment="Center"
+                          ColumnDefinitions="Auto,Auto"
+                          ColumnSpacing="8"
+                          RowDefinitions="Auto,Auto,Auto"
+                          RowSpacing="8">
+                        <Button Grid.Row="0" Grid.Column="0"
+                                Theme="{StaticResource OverlayToolButton}"
+                                Click="OnAnchorButtonClick"
+                                ToolTip.Tip="{Binding PinToolTip}">
+                            <Viewbox Width="16" Height="16">
+                                <Path Data="{Binding PinIconPathData}"
+                                      Stretch="Uniform"
+                                      Stroke="{DynamicResource OverlayToolForegroundBrush}"
+                                      StrokeThickness="1.5"
+                                      StrokeLineCap="Round" />
+                            </Viewbox>
+                        </Button>
+
+                        <Button Grid.Row="0" Grid.Column="1"
+                                Theme="{StaticResource OverlayToolButton}"
+                                Click="OnExitButtonClick"
+                                ToolTip.Tip="{Binding CloseToolTip}">
+                            <Viewbox Width="16" Height="16">
+                                <Path Data="{Binding CloseIconPathData}"
+                                      Stretch="Uniform"
+                                      Stroke="{DynamicResource OverlayToolDangerBrush}"
+                                      StrokeThickness="1.8"
+                                      StrokeLineCap="Round" />
+                            </Viewbox>
+                        </Button>
+
+                        <Button Grid.Row="1" Grid.Column="0"
+                                Theme="{StaticResource OverlayToolButton}"
+                                Click="OnCompactButtonClick"
+                                ToolTip.Tip="{Binding CompactToolTip}">
+                            <Viewbox Width="16" Height="16">
+                                <Path Data="{Binding CompactIconPathData}"
+                                      Stretch="Uniform"
+                                      Stroke="{DynamicResource OverlayToolForegroundBrush}"
+                                      StrokeThickness="1.5"
+                                      StrokeLineCap="Round" />
+                            </Viewbox>
+                        </Button>
+
+                        <Button Grid.Row="1" Grid.Column="1"
+                                Theme="{StaticResource OverlayToolButton}"
+                                Click="OnResetPositionButtonClick"
+                                ToolTip.Tip="{Binding ResetPositionToolTip}">
+                            <Viewbox Width="16" Height="16">
+                                <Path Data="{Binding ResetPositionIconPathData}"
+                                      Stretch="Uniform"
+                                      Stroke="{DynamicResource OverlayToolForegroundBrush}"
+                                      StrokeThickness="1.4"
+                                      StrokeLineCap="Round" />
+                            </Viewbox>
+                        </Button>
+
+                        <Button Grid.Row="2" Grid.Column="0"
+                                Theme="{StaticResource OverlayToolButton}"
+                                Click="OnSettingsButtonClick"
+                                ToolTip.Tip="{Binding SettingsToolTip}">
+                            <Viewbox Width="16" Height="16">
+                                <Path Data="{Binding SettingsIconPathData}"
+                                      Stretch="Uniform"
+                                      Stroke="{DynamicResource OverlayToolForegroundBrush}"
+                                      StrokeThickness="1.3"
+                                      StrokeLineCap="Round" />
+                            </Viewbox>
+                        </Button>
+
+                        <Button Grid.Row="2" Grid.Column="1"
+                                Theme="{StaticResource OverlayToolButton}"
+                                Click="OnRefreshButtonClick"
+                                ToolTip.Tip="{Binding RefreshToolTip}">
+                            <Viewbox Width="16" Height="16">
+                                <Path Data="{Binding RefreshIconPathData}"
+                                      Stretch="Uniform"
+                                      Stroke="{DynamicResource OverlayToolForegroundBrush}"
+                                      StrokeThickness="1.4"
+                                      StrokeLineCap="Round" />
+                            </Viewbox>
+                        </Button>
+                    </Grid>
+
+                    <!-- Compact control panel: 2 rows × 3 cols of 28px buttons.
+                         Same handlers, same icons, smaller scale. -->
+                    <Grid IsVisible="{Binding IsCompactMode}"
+                          HorizontalAlignment="Center"
+                          VerticalAlignment="Center"
+                          ColumnDefinitions="Auto,Auto,Auto"
+                          ColumnSpacing="6"
+                          RowDefinitions="Auto,Auto"
+                          RowSpacing="6">
+                        <Button Grid.Row="0" Grid.Column="0"
+                                Theme="{StaticResource OverlayToolButton}"
+                                Width="28" Height="28"
+                                Click="OnAnchorButtonClick"
+                                ToolTip.Tip="{Binding PinToolTip}">
+                            <Viewbox Width="13" Height="13">
+                                <Path Data="{Binding PinIconPathData}"
+                                      Stretch="Uniform"
+                                      Stroke="{DynamicResource OverlayToolForegroundBrush}"
+                                      StrokeThickness="1.5"
+                                      StrokeLineCap="Round" />
+                            </Viewbox>
+                        </Button>
+
+                        <Button Grid.Row="0" Grid.Column="1"
+                                Theme="{StaticResource OverlayToolButton}"
+                                Width="28" Height="28"
+                                Click="OnCompactButtonClick"
+                                ToolTip.Tip="{Binding CompactToolTip}">
+                            <Viewbox Width="13" Height="13">
+                                <Path Data="{Binding CompactIconPathData}"
+                                      Stretch="Uniform"
+                                      Stroke="{DynamicResource OverlayToolForegroundBrush}"
+                                      StrokeThickness="1.5"
+                                      StrokeLineCap="Round" />
+                            </Viewbox>
+                        </Button>
+
+                        <Button Grid.Row="0" Grid.Column="2"
+                                Theme="{StaticResource OverlayToolButton}"
+                                Width="28" Height="28"
+                                Click="OnExitButtonClick"
+                                ToolTip.Tip="{Binding CloseToolTip}">
+                            <Viewbox Width="13" Height="13">
+                                <Path Data="{Binding CloseIconPathData}"
+                                      Stretch="Uniform"
+                                      Stroke="{DynamicResource OverlayToolDangerBrush}"
+                                      StrokeThickness="1.8"
+                                      StrokeLineCap="Round" />
+                            </Viewbox>
+                        </Button>
+
+                        <Button Grid.Row="1" Grid.Column="0"
+                                Theme="{StaticResource OverlayToolButton}"
+                                Width="28" Height="28"
+                                Click="OnResetPositionButtonClick"
+                                ToolTip.Tip="{Binding ResetPositionToolTip}">
+                            <Viewbox Width="13" Height="13">
+                                <Path Data="{Binding ResetPositionIconPathData}"
+                                      Stretch="Uniform"
+                                      Stroke="{DynamicResource OverlayToolForegroundBrush}"
+                                      StrokeThickness="1.4"
+                                      StrokeLineCap="Round" />
+                            </Viewbox>
+                        </Button>
+
+                        <Button Grid.Row="1" Grid.Column="1"
+                                Theme="{StaticResource OverlayToolButton}"
+                                Width="28" Height="28"
+                                Click="OnSettingsButtonClick"
+                                ToolTip.Tip="{Binding SettingsToolTip}">
+                            <Viewbox Width="13" Height="13">
+                                <Path Data="{Binding SettingsIconPathData}"
+                                      Stretch="Uniform"
+                                      Stroke="{DynamicResource OverlayToolForegroundBrush}"
+                                      StrokeThickness="1.3"
+                                      StrokeLineCap="Round" />
+                            </Viewbox>
+                        </Button>
+
+                        <Button Grid.Row="1" Grid.Column="2"
+                                Theme="{StaticResource OverlayToolButton}"
+                                Width="28" Height="28"
+                                Click="OnRefreshButtonClick"
+                                ToolTip.Tip="{Binding RefreshToolTip}">
+                            <Viewbox Width="13" Height="13">
+                                <Path Data="{Binding RefreshIconPathData}"
+                                      Stretch="Uniform"
+                                      Stroke="{DynamicResource OverlayToolForegroundBrush}"
+                                      StrokeThickness="1.4"
+                                      StrokeLineCap="Round" />
+                            </Viewbox>
+                        </Button>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+    </ContentControl>
+</Window>

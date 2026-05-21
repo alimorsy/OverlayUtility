@@ -1,0 +1,41 @@
+<!--
+  Aperture typography tokens — font families and letter-spacings exposed as
+  XAML resources. Font sizes live on the widget view-model because they're
+  mode-aware (standard vs. compact). Font weights are written inline in the
+  data templates as Aperture's semantic names (Medium, Regular).
+
+  During the Phase 5 migration, both families resolve to "Inter" — the
+  shipped fallback from the Avalonia.Fonts.Inter package. When Geist Sans
+  and Geist Mono font files are added under Assets/Fonts/Geist/, flip the
+  ApertureSansFamily and ApertureMonoFamily values to the avares:// URIs.
+
+  The typography spec lives in design/design_tokens.md §2.
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+
+  <!-- ============================================================
+       FONT FAMILIES
+       Inter is the shipped fallback via the Avalonia.Fonts.Inter NuGet
+       package. When Geist becomes available locally, swap these values:
+         ApertureSansFamily -> "avares://OverlayUtility.App/Assets/Fonts/Geist#Geist"
+         ApertureMonoFamily -> "avares://OverlayUtility.App/Assets/Fonts/Geist#Geist Mono"
+       ============================================================ -->
+  <FontFamily x:Key="ApertureSansFamily">Inter</FontFamily>
+  <FontFamily x:Key="ApertureMonoFamily">Inter</FontFamily>
+
+  <!-- ============================================================
+       LETTER SPACING
+       Values are in pixels (Avalonia's LetterSpacing is pixel-based).
+       These are derived from the em values in design_tokens.md:
+         Label: 0.08em * 10px = 0.8px
+         Value: -0.01em * 28px = -0.28px
+       ============================================================ -->
+  <sys:Double x:Key="ApertureTypeValueLetterSpacing">-0.3</sys:Double>
+  <sys:Double x:Key="ApertureTypeLabelLetterSpacing">0.8</sys:Double>
+  <sys:Double x:Key="ApertureTypeBodyLetterSpacing">0</sys:Double>
+  <sys:Double x:Key="ApertureTypeCaptionLetterSpacing">0</sys:Double>
+  <sys:Double x:Key="ApertureTypeUnitLetterSpacing">0</sys:Double>
+
+</ResourceDictionary>

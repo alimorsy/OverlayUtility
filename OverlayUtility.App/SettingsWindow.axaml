@@ -1,0 +1,675 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="using:OverlayUtility.App.ViewModels"
+        xmlns:styling="using:OverlayUtility.App.Styling"
+        x:Class="OverlayUtility.App.SettingsWindow"
+        x:DataType="vm:SettingsWindowViewModel"
+        mc:Ignorable="d"
+        Title="Overlay Utility Settings"
+        Icon="/Assets/app.ico"
+        Background="Transparent"
+        Foreground="{DynamicResource ApertureTextPrimaryBrush}"
+        FontFamily="Inter"
+        ExtendClientAreaChromeHints="NoChrome"
+        ExtendClientAreaToDecorationsHint="True"
+        SystemDecorations="None"
+        TransparencyLevelHint="AcrylicBlur,Blur,Transparent"
+        Width="1020"
+        Height="780"
+        MinWidth="900"
+        MinHeight="660">
+    <Window.Styles>
+        <!--
+            Settings text uses Aperture brushes for consistency with the
+            main shell and for legibility on the more-opaque ApertureSettingsSurface.
+            The legacy Settings* brushes from Liquid Glass remain available
+            for input controls (TextBox / ComboBox / ListBox) — those have
+            their own visual treatment and stay on the legacy path until a
+            future cleanup pass.
+        -->
+        <Style Selector="TextBlock">
+            <Setter Property="FontFamily" Value="Inter" />
+            <Setter Property="Foreground" Value="{DynamicResource ApertureTextSecondaryBrush}" />
+        </Style>
+        <Style Selector="TextBlock.AccentText">
+            <Setter Property="Foreground" Value="{DynamicResource SettingsAccentForegroundBrush}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="TextBlock.MutedText">
+            <Setter Property="Foreground" Value="{DynamicResource ApertureTextTertiaryBrush}" />
+            <Setter Property="FontWeight" Value="Medium" />
+        </Style>
+        <Style Selector="TextBlock.PrimaryText">
+            <Setter Property="Foreground" Value="{DynamicResource ApertureTextPrimaryBrush}" />
+            <Setter Property="FontWeight" Value="Medium" />
+        </Style>
+        <Style Selector="TextBox">
+            <Setter Property="FontFamily" Value="Inter" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="Foreground" Value="{DynamicResource ApertureTextPrimaryBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SettingsInputBackgroundBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource SettingsInputBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Padding" Value="10,7" />
+            <Setter Property="MinHeight" Value="32" />
+        </Style>
+        <Style Selector="TextBox:focus">
+            <Setter Property="BorderBrush" Value="{DynamicResource SettingsInputFocusedBorderBrush}" />
+        </Style>
+        <Style Selector="ComboBox">
+            <Setter Property="FontFamily" Value="Inter" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="Foreground" Value="{DynamicResource ApertureTextPrimaryBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SettingsInputBackgroundBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource SettingsInputBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Padding" Value="10,7" />
+            <Setter Property="MinHeight" Value="32" />
+        </Style>
+        <Style Selector="CheckBox">
+            <Setter Property="FontFamily" Value="Inter" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="Foreground" Value="{DynamicResource ApertureTextPrimaryBrush}" />
+        </Style>
+        <Style Selector="Button">
+            <Setter Property="Theme" Value="{StaticResource OverlayPillButton}" />
+        </Style>
+        <Style Selector="Button.Accent">
+            <Setter Property="Theme" Value="{StaticResource OverlayAccentButton}" />
+        </Style>
+        <Style Selector="ListBox">
+            <Setter Property="Background" Value="{DynamicResource SettingsInputBackgroundBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource SettingsInputBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Padding" Value="6" />
+        </Style>
+        <Style Selector="TabControl">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Padding" Value="0" />
+        </Style>
+        <Style Selector="TabItem">
+            <Setter Property="FontFamily" Value="Inter" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource ApertureTextTertiaryBrush}" />
+            <Setter Property="Padding" Value="14,8" />
+            <Setter Property="MinHeight" Value="36" />
+        </Style>
+        <Style Selector="TabItem:selected">
+            <Setter Property="Foreground" Value="{DynamicResource SettingsAccentForegroundBrush}" />
+        </Style>
+    </Window.Styles>
+
+    <ContentControl Name="ShellRoot"
+                    Theme="{StaticResource ApertureSettingsSurface}"
+                    Padding="32,28"
+                    Opacity="0"
+                    RenderTransformOrigin="0.5,0.5"
+                    RenderTransform="scale(0.97)">
+        <ContentControl.Transitions>
+            <Transitions>
+                <DoubleTransition Property="Opacity" Duration="0:0:0.30" Easing="QuadraticEaseOut" />
+                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.32" Easing="QuadraticEaseOut" />
+            </Transitions>
+        </ContentControl.Transitions>
+        <Grid RowDefinitions="Auto,Auto,*"
+              RowSpacing="16">
+            <!--
+                Custom title bar — the entire row is hit-test target for
+                window drag (PointerPressed → BeginMoveDrag in code-behind).
+                A close button sits at top-right; it cancels drag locally
+                via Background=Transparent on the strip + the button being
+                a hit-test sibling on top.
+            -->
+            <Grid PointerPressed="OnTitleBarPointerPressed"
+                  Background="Transparent"
+                  ColumnDefinitions="*,Auto">
+                <!--
+                    IsHitTestVisible="False" on the title StackPanel so pointer
+                    events on the text bubble up to the parent Grid (which
+                    drives BeginMoveDrag). Without it, TextBlocks absorb the
+                    click and the window can't be dragged from the title.
+                -->
+                <StackPanel Grid.Column="0"
+                            Spacing="4"
+                            IsHitTestVisible="False">
+                    <TextBlock FontFamily="{StaticResource ApertureSansFamily}"
+                               FontSize="11"
+                               FontWeight="Medium"
+                               LetterSpacing="{StaticResource ApertureTypeLabelLetterSpacing}"
+                               Foreground="{DynamicResource ApertureTextTertiaryBrush}"
+                               Text="OVERLAY UTILITY" />
+                    <TextBlock FontFamily="{StaticResource ApertureSansFamily}"
+                               FontSize="28"
+                               FontWeight="Medium"
+                               LetterSpacing="-0.5"
+                               Foreground="{DynamicResource ApertureTextPrimaryBrush}"
+                               Text="Settings" />
+                </StackPanel>
+
+                <Button Grid.Column="1"
+                        VerticalAlignment="Top"
+                        Margin="0,2,0,0"
+                        Theme="{StaticResource OverlayToolButton}"
+                        Click="OnCloseClicked"
+                        ToolTip.Tip="Close">
+                    <Viewbox Width="16" Height="16">
+                        <Path Data="M4,4 L12,12 M12,4 L4,12"
+                              Stretch="Uniform"
+                              Stroke="{DynamicResource OverlayToolDangerBrush}"
+                              StrokeThickness="1.8"
+                              StrokeLineCap="Round" />
+                    </Viewbox>
+                </Button>
+            </Grid>
+
+            <ContentControl Grid.Row="1"
+                            Theme="{StaticResource OverlayCardSurface}"
+                            Padding="18,14">
+                <DockPanel>
+                    <TextBlock Classes="PrimaryText"
+                               VerticalAlignment="Center"
+                               FontWeight="Medium"
+                               Text="{Binding StatusMessage}" />
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="10">
+                        <Button Content="Refresh" Command="{Binding RefreshCommand}" />
+                        <Button Content="Show overlay" Command="{Binding ShowOverlayCommand}" />
+                        <Button Content="Hide overlay" Command="{Binding HideOverlayCommand}" />
+                        <Button Classes="Accent" Content="Close" Command="{Binding CloseSettingsCommand}" />
+                    </StackPanel>
+                </DockPanel>
+            </ContentControl>
+
+            <TabControl Grid.Row="2">
+                <TabItem Header="General">
+                    <ScrollViewer>
+                        <StackPanel Spacing="14" Margin="2,12,2,2">
+                            <ContentControl Theme="{StaticResource OverlayCardSurface}"
+                                            Padding="20,18">
+                                <StackPanel Spacing="12">
+                                    <TextBlock FontSize="11"
+                                               FontWeight="SemiBold"
+                                               LetterSpacing="1.4"
+                                               Foreground="{DynamicResource ApertureTextTertiaryBrush}"
+                                               Text="APPEARANCE" />
+                                    <TextBlock FontSize="20"
+                                               FontWeight="Bold"
+                                               LetterSpacing="-0.4"
+                                               Foreground="{DynamicResource ApertureTextPrimaryBrush}"
+                                               Text="Theme" />
+                                    <TextBlock Classes="MutedText"
+                                               Text="The whole app uses Apple's Liquid Glass material. Pick whichever variant matches your wallpaper."
+                                               TextWrapping="Wrap" />
+                                    <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="12">
+                                        <ComboBox Width="260"
+                                                  HorizontalAlignment="Left"
+                                                  ItemsSource="{Binding ThemeOptions}"
+                                                  SelectedItem="{Binding SelectedThemeOption}">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate x:DataType="styling:OverlayThemeOption">
+                                                    <TextBlock Text="{Binding DisplayName}" />
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                        <Button Grid.Column="1"
+                                                Classes="Accent"
+                                                Content="Apply theme"
+                                                Command="{Binding ApplyThemeCommand}" />
+                                    </Grid>
+                                    <TextBlock Classes="MutedText"
+                                               Text="{Binding SelectedThemeDescription}"
+                                               TextWrapping="Wrap" />
+                                </StackPanel>
+                            </ContentControl>
+
+                            <ContentControl Theme="{StaticResource OverlayCardSurface}"
+                                            Padding="20,18">
+                                <StackPanel Spacing="10">
+                                    <TextBlock FontSize="11"
+                                               FontWeight="SemiBold"
+                                               LetterSpacing="1.4"
+                                               Foreground="{DynamicResource ApertureTextTertiaryBrush}"
+                                               Text="ENVIRONMENT" />
+                                    <TextBlock FontSize="20"
+                                               FontWeight="Bold"
+                                               LetterSpacing="-0.4"
+                                               Foreground="{DynamicResource ApertureTextPrimaryBrush}"
+                                               Text="System" />
+                                    <TextBlock Classes="PrimaryText" Text="{Binding AppDataDirectory, StringFormat=App data: {0}}" />
+                                    <TextBlock Classes="PrimaryText" Text="{Binding TraySupported, StringFormat=Tray supported: {0}}" />
+                                    <TextBlock Classes="PrimaryText" Text="{Binding HotkeysSupported, StringFormat=Hotkeys supported: {0}}" />
+                                    <TextBlock Classes="PrimaryText" Text="{Binding AudioMuteSupported, StringFormat=Audio mute supported: {0}}" />
+                                    <TextBlock Classes="MutedText"
+                                               Text="Use the tabs to manage widgets, actions, reminders, topic watchers, and hotkeys."
+                                               TextWrapping="Wrap" />
+                                </StackPanel>
+                            </ContentControl>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+
+                <TabItem Header="Widgets">
+                    <Grid RowDefinitions="Auto,Auto,*" RowSpacing="14" Margin="2,12,2,2">
+                        <StackPanel Spacing="4">
+                            <TextBlock Classes="MutedText"
+                                       Text="Click an add button to drop a widget into the overlay — no save step required. Use the arrow buttons on any row to reorder widgets in the main overlay, or click Save after editing display name, symbol, provider, or interval fields." />
+                        </StackPanel>
+
+                        <WrapPanel Grid.Row="1">
+                            <Button Margin="0,0,8,8" Content="Add Clock" Command="{Binding AddClockWidgetCommand}" />
+                            <Button Margin="0,0,8,8" Content="Add System" Command="{Binding AddSystemHealthWidgetCommand}" />
+                            <Button Margin="0,0,8,8" Content="Add Internet" Command="{Binding AddInternetWidgetCommand}" />
+                            <Button Margin="0,0,8,8" Content="Add AI Chat" Command="{Binding AddAiChatWidgetCommand}" />
+                            <Button Margin="0,0,8,8" Content="Add USD/EGP" Command="{Binding AddUsdEgpWidgetCommand}" />
+                            <Button Margin="0,0,8,8" Content="Add Gold" Command="{Binding AddGoldWidgetCommand}" />
+                            <Button Margin="0,0,8,8" Content="Add Stock" Command="{Binding AddStockWidgetCommand}" />
+                            <Button Margin="0,0,8,8" Content="Add Crypto" Command="{Binding AddCryptoWidgetCommand}" />
+                            <Button Margin="0,0,8,8" Classes="Accent" Content="Add Action" Command="{Binding AddActionWidgetCommand}" />
+                        </WrapPanel>
+
+                        <ScrollViewer Grid.Row="2">
+                            <ItemsControl ItemsSource="{Binding Widgets}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:WidgetConfigurationEditorViewModel">
+                                        <ContentControl Theme="{StaticResource OverlayCardSurface}"
+                                                        Margin="0,0,0,12"
+                                                        Padding="18,16">
+                                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                                                <StackPanel Spacing="12">
+                                                    <!-- Header row: kind badge + display-name input -->
+                                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                                                        <Border Background="{DynamicResource BadgeAccentBackgroundBrush}"
+                                                                CornerRadius="999"
+                                                                Padding="10,3"
+                                                                VerticalAlignment="Center">
+                                                            <TextBlock FontSize="10"
+                                                                       FontWeight="SemiBold"
+                                                                       LetterSpacing="1.4"
+                                                                       Foreground="{DynamicResource BadgeAccentForegroundBrush}"
+                                                                       Text="{Binding KindLabel}" />
+                                                        </Border>
+                                                        <TextBox Grid.Column="1"
+                                                                 Text="{Binding DisplayName}"
+                                                                 Watermark="Display name" />
+                                                    </Grid>
+
+                                                    <!-- Kind-specific second row. Empty rows collapse cleanly. -->
+                                                    <Grid ColumnDefinitions="*,*,Auto,Auto" ColumnSpacing="10"
+                                                          IsVisible="{Binding HasSymbolField}">
+                                                        <StackPanel Spacing="4">
+                                                            <TextBlock Classes="MutedText"
+                                                                       FontSize="11"
+                                                                       Text="{Binding SymbolFieldLabel}" />
+                                                            <TextBox Text="{Binding SymbolOrTarget}"
+                                                                     Watermark="{Binding SymbolFieldWatermark}" />
+                                                        </StackPanel>
+
+                                                        <StackPanel Grid.Column="1" Spacing="4"
+                                                                    IsVisible="{Binding HasProviderField}">
+                                                            <TextBlock Classes="MutedText"
+                                                                       FontSize="11"
+                                                                       Text="Provider" />
+                                                            <TextBox Text="{Binding ProviderKey}"
+                                                                     Watermark="provider-key" />
+                                                        </StackPanel>
+
+                                                        <StackPanel Grid.Column="2" Spacing="4" Width="110">
+                                                            <TextBlock Classes="MutedText"
+                                                                       FontSize="11"
+                                                                       Text="Interval (s)" />
+                                                            <TextBox Text="{Binding PollIntervalSeconds}"
+                                                                     Watermark="seconds" />
+                                                        </StackPanel>
+
+                                                        <CheckBox Grid.Column="3"
+                                                                  Content="Enabled"
+                                                                  IsChecked="{Binding Enabled}"
+                                                                  VerticalAlignment="Bottom"
+                                                                  Margin="0,0,0,6" />
+                                                    </Grid>
+
+                                                    <!-- Fallback row for widgets without symbol/provider fields -->
+                                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12"
+                                                          IsVisible="{Binding !HasSymbolField}">
+                                                        <StackPanel Spacing="4" Width="110">
+                                                            <TextBlock Classes="MutedText"
+                                                                       FontSize="11"
+                                                                       Text="Interval (s)" />
+                                                            <TextBox Text="{Binding PollIntervalSeconds}"
+                                                                     Watermark="seconds" />
+                                                        </StackPanel>
+                                                        <CheckBox Grid.Column="1"
+                                                                  Content="Enabled"
+                                                                  IsChecked="{Binding Enabled}"
+                                                                  VerticalAlignment="Bottom"
+                                                                  Margin="0,0,0,6" />
+                                                    </Grid>
+                                                </StackPanel>
+
+                                                <!-- Action column: reorder + save + delete -->
+                                                <StackPanel Grid.Column="1" Spacing="8" VerticalAlignment="Center" Width="120">
+                                                    <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
+                                                        <Button Content="↑"
+                                                                Command="{Binding MoveUpCommand}"
+                                                                ToolTip.Tip="Move widget up" />
+                                                        <Button Grid.Column="1"
+                                                                Content="↓"
+                                                                Command="{Binding MoveDownCommand}"
+                                                                ToolTip.Tip="Move widget down" />
+                                                    </Grid>
+                                                    <Button Classes="Accent"
+                                                            Content="Save"
+                                                            Command="{Binding SaveCommand}"
+                                                            HorizontalAlignment="Stretch" />
+                                                    <Button Content="Delete"
+                                                            Command="{Binding DeleteCommand}"
+                                                            HorizontalAlignment="Stretch" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </ContentControl>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                </TabItem>
+
+                <TabItem Header="Actions">
+                    <Grid RowDefinitions="Auto,*" RowSpacing="14" Margin="2,12,2,2">
+                        <Button Classes="Accent" Content="New action" Command="{Binding AddLaunchActionCommand}" HorizontalAlignment="Left" />
+                        <ScrollViewer Grid.Row="1">
+                            <ItemsControl ItemsSource="{Binding LaunchActions}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:LaunchActionEditorViewModel">
+                                        <ContentControl Theme="{StaticResource OverlayCardSurface}"
+                                                        Margin="0,0,0,12"
+                                                        Padding="16">
+                                            <Grid ColumnDefinitions="130,120,190,140,Auto" RowDefinitions="Auto,Auto" RowSpacing="8" ColumnSpacing="10">
+                                                <TextBlock Classes="MutedText" Text="Label" VerticalAlignment="Center" />
+                                                <TextBox Grid.Column="1" Text="{Binding Label}" />
+                                                <TextBlock Grid.Column="2" Classes="MutedText" Text="Type" VerticalAlignment="Center" />
+                                                <TextBox Grid.Column="3" Text="{Binding ActionTypeText}" />
+
+                                                <TextBlock Grid.Row="1" Classes="MutedText" Text="Target" VerticalAlignment="Center" />
+                                                <TextBox Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding Target}" />
+                                                <StackPanel Grid.Row="1" Grid.Column="3" Orientation="Horizontal" Spacing="8">
+                                                    <TextBox Width="140" Text="{Binding Arguments}" Watermark="Arguments" />
+                                                    <CheckBox Content="Enabled" IsChecked="{Binding Enabled}" VerticalAlignment="Center" />
+                                                </StackPanel>
+
+                                                <StackPanel Grid.Row="0" Grid.RowSpan="2" Grid.Column="4" Spacing="8">
+                                                    <Button Classes="Accent" Content="Save" Command="{Binding SaveCommand}" />
+                                                    <Button Content="Run" Command="{Binding RunCommand}" />
+                                                    <Button Content="Delete" Command="{Binding DeleteCommand}" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </ContentControl>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                </TabItem>
+
+                <TabItem Header="Reminders">
+                    <Grid RowDefinitions="Auto,*,Auto" RowSpacing="14" Margin="2,12,2,2">
+                        <Button Classes="Accent" Content="New reminder" Command="{Binding AddReminderCommand}" HorizontalAlignment="Left" />
+                        <ScrollViewer Grid.Row="1">
+                            <ItemsControl ItemsSource="{Binding Reminders}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:ReminderEditorViewModel">
+                                        <ContentControl Theme="{StaticResource OverlayCardSurface}"
+                                                        Margin="0,0,0,12"
+                                                        Padding="16">
+                                            <Grid ColumnDefinitions="120,160,180,140,Auto" RowDefinitions="Auto,Auto" RowSpacing="8" ColumnSpacing="10">
+                                                <TextBlock Classes="MutedText" Text="Title" VerticalAlignment="Center" />
+                                                <TextBox Grid.Column="1" Text="{Binding Title}" />
+                                                <TextBlock Grid.Column="2" Classes="MutedText" Text="Due (local)" VerticalAlignment="Center" />
+                                                <TextBox Grid.Column="3" Text="{Binding DueAtText}" />
+
+                                                <TextBlock Grid.Row="1" Classes="MutedText" Text="Message" VerticalAlignment="Center" />
+                                                <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Message}" />
+                                                <TextBlock Grid.Row="1" Grid.Column="2" Classes="MutedText" Text="{Binding LastFiredText, StringFormat=Last fired: {0}}" />
+                                                <StackPanel Grid.Row="1" Grid.Column="3" Orientation="Horizontal" Spacing="8">
+                                                    <TextBox Width="100" Text="{Binding RecurrenceText}" Watermark="OneTime/Daily/Weekly" />
+                                                    <CheckBox Content="Enabled" IsChecked="{Binding Enabled}" VerticalAlignment="Center" />
+                                                </StackPanel>
+
+                                                <StackPanel Grid.Row="0" Grid.RowSpan="2" Grid.Column="4" Spacing="8">
+                                                    <Button Classes="Accent" Content="Save" Command="{Binding SaveCommand}" />
+                                                    <Button Content="Delete" Command="{Binding DeleteCommand}" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </ContentControl>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+
+                        <ContentControl Grid.Row="2"
+                                        Theme="{StaticResource OverlayCardSurface}"
+                                        Padding="16">
+                            <StackPanel Spacing="10">
+                                <TextBlock Classes="AccentText" FontWeight="SemiBold" Text="History" />
+                                <ListBox ItemsSource="{Binding ReminderHistoryEntries}" MaxHeight="160" />
+                            </StackPanel>
+                        </ContentControl>
+                    </Grid>
+                </TabItem>
+
+                <TabItem Header="Topic Watchers">
+                    <Grid RowDefinitions="Auto,*,Auto" RowSpacing="14" Margin="2,12,2,2">
+                        <Button Classes="Accent" Content="New watcher" Command="{Binding AddTopicWatcherCommand}" HorizontalAlignment="Left" />
+                        <ScrollViewer Grid.Row="1">
+                            <ItemsControl ItemsSource="{Binding TopicWatchers}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:TopicWatcherEditorViewModel">
+                                        <ContentControl Theme="{StaticResource OverlayCardSurface}"
+                                                        Margin="0,0,0,12"
+                                                        Padding="16">
+                                            <Grid ColumnDefinitions="140,160,150,160,Auto" RowDefinitions="Auto,Auto" RowSpacing="8" ColumnSpacing="10">
+                                                <TextBlock Classes="MutedText" Text="Name" VerticalAlignment="Center" />
+                                                <TextBox Grid.Column="1" Text="{Binding Name}" />
+                                                <TextBlock Grid.Column="2" Classes="MutedText" Text="Provider" VerticalAlignment="Center" />
+                                                <TextBox Grid.Column="3" Text="{Binding ProviderTypeText}" />
+
+                                                <TextBlock Grid.Row="1" Classes="MutedText" Text="Query" VerticalAlignment="Center" />
+                                                <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Query}" />
+                                                <TextBlock Grid.Row="1" Grid.Column="2" Classes="MutedText" Text="{Binding LastSuccessText, StringFormat=Last success: {0}}" />
+                                                <StackPanel Grid.Row="1" Grid.Column="3" Orientation="Horizontal" Spacing="8">
+                                                    <TextBox Width="90" Text="{Binding FrequencyHours}" Watermark="Hours" />
+                                                    <CheckBox Content="Enabled" IsChecked="{Binding Enabled}" VerticalAlignment="Center" />
+                                                </StackPanel>
+
+                                                <StackPanel Grid.Row="0" Grid.RowSpan="2" Grid.Column="4" Spacing="8">
+                                                    <Button Classes="Accent" Content="Save" Command="{Binding SaveCommand}" />
+                                                    <Button Content="Delete" Command="{Binding DeleteCommand}" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </ContentControl>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+
+                        <ContentControl Grid.Row="2"
+                                        Theme="{StaticResource OverlayCardSurface}"
+                                        Padding="16">
+                            <StackPanel Spacing="10">
+                                <TextBlock Classes="AccentText" FontWeight="SemiBold" Text="Recent results" />
+                                <ListBox ItemsSource="{Binding TopicWatcherResultEntries}" MaxHeight="160" />
+                            </StackPanel>
+                        </ContentControl>
+                    </Grid>
+                </TabItem>
+
+                <TabItem Header="Hotkeys">
+                    <Grid RowDefinitions="Auto,*" RowSpacing="14" Margin="2,12,2,2">
+                        <StackPanel Orientation="Horizontal" Spacing="14">
+                            <Button Classes="Accent" Content="New hotkey" Command="{Binding AddHotkeyCommand}" />
+                            <TextBlock Classes="MutedText"
+                                       VerticalAlignment="Center"
+                                       Text="{Binding HotkeysSupported, StringFormat=Registration supported: {0}}" />
+                        </StackPanel>
+
+                        <ScrollViewer Grid.Row="1">
+                            <ItemsControl ItemsSource="{Binding HotkeyBindings}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:HotkeyBindingEditorViewModel">
+                                        <ContentControl Theme="{StaticResource OverlayCardSurface}"
+                                                        Margin="0,0,0,12"
+                                                        Padding="16">
+                                            <Grid ColumnDefinitions="160,180,140,Auto" RowDefinitions="Auto" ColumnSpacing="10">
+                                                <TextBox Text="{Binding CommandKindText}" Watermark="ToggleOverlay/ToggleMute/LaunchAction" />
+                                                <TextBox Grid.Column="1" Text="{Binding Gesture}" Watermark="Ctrl+Alt+O" />
+                                                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+                                                    <TextBox Width="100" Text="{Binding ActionId}" Watermark="Action Id" />
+                                                    <CheckBox Content="Enabled" IsChecked="{Binding Enabled}" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                                <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="8">
+                                                    <Button Classes="Accent" Content="Save" Command="{Binding SaveCommand}" />
+                                                    <Button Content="Delete" Command="{Binding DeleteCommand}" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </ContentControl>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                </TabItem>
+
+                <TabItem>
+                    <TabItem.Header>
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Text="Diagnostics" VerticalAlignment="Center" />
+                            <Border Background="#E53935"
+                                    CornerRadius="9"
+                                    Padding="6,1"
+                                    MinWidth="18"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    IsVisible="{Binding ErrorLog.HasUnacknowledged}">
+                                <TextBlock Text="{Binding ErrorLog.UnacknowledgedCount}"
+                                           Foreground="White"
+                                           FontSize="11"
+                                           FontWeight="Bold"
+                                           HorizontalAlignment="Center" />
+                            </Border>
+                        </StackPanel>
+                    </TabItem.Header>
+                    <ScrollViewer>
+                        <StackPanel Spacing="14" Margin="2,12,2,2">
+                            <ContentControl Theme="{StaticResource OverlayCardSurface}"
+                                            Padding="20,18">
+                                <StackPanel Spacing="10">
+                                    <TextBlock FontSize="11"
+                                               FontWeight="SemiBold"
+                                               LetterSpacing="1.4"
+                                               Foreground="{DynamicResource ApertureTextTertiaryBrush}"
+                                               Text="DIAGNOSTICS" />
+                                    <TextBlock FontSize="20"
+                                               FontWeight="Bold"
+                                               LetterSpacing="-0.4"
+                                               Foreground="{DynamicResource ApertureTextPrimaryBrush}"
+                                               Text="Runtime" />
+                                    <TextBlock Classes="PrimaryText" Text="{Binding AppDataDirectory, StringFormat=App data: {0}}" />
+                                    <TextBlock Classes="PrimaryText" Text="{Binding StatusMessage, StringFormat=Last status: {0}}" />
+                                    <TextBlock Classes="PrimaryText" Text="{Binding Widgets.Count, StringFormat=Widget count: {0}}" />
+                                    <TextBlock Classes="PrimaryText" Text="{Binding LaunchActions.Count, StringFormat=Launch action count: {0}}" />
+                                    <TextBlock Classes="PrimaryText" Text="{Binding Reminders.Count, StringFormat=Reminder count: {0}}" />
+                                    <TextBlock Classes="PrimaryText" Text="{Binding TopicWatchers.Count, StringFormat=Topic watcher count: {0}}" />
+                                    <TextBlock Classes="PrimaryText" Text="{Binding HotkeyBindings.Count, StringFormat=Hotkey count: {0}}" />
+                                    <TextBlock Classes="PrimaryText" Text="{Binding TraySupported, StringFormat=Tray supported: {0}}" />
+                                    <TextBlock Classes="PrimaryText" Text="{Binding HotkeysSupported, StringFormat=Hotkeys supported: {0}}" />
+                                    <TextBlock Classes="PrimaryText" Text="{Binding AudioMuteSupported, StringFormat=Audio mute supported: {0}}" />
+                                    <TextBlock Classes="MutedText"
+                                               Text="Application and background service activity is emitted through Microsoft.Extensions.Logging and persisted via Serilog."
+                                               TextWrapping="Wrap" />
+                                </StackPanel>
+                            </ContentControl>
+
+                            <ContentControl Theme="{StaticResource OverlayCardSurface}"
+                                            Padding="20,18"
+                                            DataContext="{Binding ErrorLog}">
+                                <StackPanel Spacing="12">
+                                    <DockPanel>
+                                        <StackPanel DockPanel.Dock="Left" Spacing="6">
+                                            <TextBlock FontSize="11"
+                                                       FontWeight="SemiBold"
+                                                       LetterSpacing="1.4"
+                                                       Foreground="{DynamicResource ApertureTextTertiaryBrush}"
+                                                       Text="ERROR LOG" />
+                                            <TextBlock FontSize="20"
+                                                       FontWeight="Bold"
+                                                       LetterSpacing="-0.4"
+                                                       Foreground="{DynamicResource ApertureTextPrimaryBrush}"
+                                                       Text="{Binding Entries.Count, StringFormat=Captured errors ({0})}" />
+                                        </StackPanel>
+                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                            <Button Content="Copy all" Command="{Binding CopyAllCommand}" />
+                                            <Button Content="Acknowledge" Command="{Binding AcknowledgeCommand}" />
+                                            <Button Content="Open log folder" Command="{Binding OpenLogDirectoryCommand}" />
+                                            <Button Content="Clear" Command="{Binding ClearCommand}" />
+                                        </StackPanel>
+                                    </DockPanel>
+
+                                    <TextBlock Classes="MutedText"
+                                               Text="Every caught failure in the app is reported here and persisted to the log folder. The on-disk log is authoritative; this list is the most recent 200 entries kept in memory for quick inspection."
+                                               TextWrapping="Wrap" />
+
+                                    <TextBlock Classes="MutedText"
+                                               Text="No errors captured yet. That is the expected state."
+                                               IsVisible="{Binding HasNoEntries}" />
+
+                                    <ItemsControl ItemsSource="{Binding Entries}"
+                                                  IsVisible="{Binding HasEntries}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:AppErrorEntryViewModel">
+                                                <Border Background="{DynamicResource SettingsInputBackgroundBrush}"
+                                                        BorderBrush="{DynamicResource SettingsInputBorderBrush}"
+                                                        BorderThickness="1"
+                                                        CornerRadius="10"
+                                                        Padding="12,10"
+                                                        Margin="0,0,0,8">
+                                                    <StackPanel Spacing="6">
+                                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                                            <TextBlock Text="{Binding TimestampLocal}" FontFamily="Consolas,Menlo,monospace" Classes="MutedText" />
+                                                            <TextBlock Text="{Binding SeverityLabel}" Classes="AccentText" />
+                                                            <TextBlock Text="{Binding Source}" Classes="PrimaryText" />
+                                                            <TextBlock Text="/" Classes="MutedText" />
+                                                            <TextBlock Text="{Binding Operation}" Classes="PrimaryText" />
+                                                        </StackPanel>
+                                                        <TextBlock Text="{Binding Message}"
+                                                                   TextWrapping="Wrap"
+                                                                   Classes="PrimaryText" />
+                                                        <TextBlock Text="{Binding ExceptionType}"
+                                                                   Classes="MutedText"
+                                                                   IsVisible="{Binding HasException}" />
+                                                        <TextBox Text="{Binding ExceptionDetail}"
+                                                                 IsReadOnly="True"
+                                                                 AcceptsReturn="True"
+                                                                 TextWrapping="Wrap"
+                                                                 FontFamily="Consolas,Menlo,monospace"
+                                                                 FontSize="11"
+                                                                 MaxHeight="160"
+                                                                 IsVisible="{Binding HasException}" />
+                                                    </StackPanel>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </ContentControl>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+            </TabControl>
+        </Grid>
+    </ContentControl>
+</Window>
